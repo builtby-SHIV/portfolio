@@ -11,7 +11,7 @@ const PROJECTS = [
     {
       title: "Raft",
       description:
-      "A key value store running on a single server fears the possibility of server crashing leading to unplanned downtime and lost client data. Using multiple servers for replication improves fault tolerance but introduces slow network recovery and continuous sync between all the servers as new constraints. Raft comes into the picture as an implementation of raft consensus algorithm by Diego Ongaro which features data replicaion from the leader (primary node) to all its followers (secondary nodes), handling a lagging follower, and leader election if the leader ever starts to lag behind. The client receives a successful response only when the data is committed by majority of the nodes, including the leader itself.",
+      "Implementation of raft consensus algorithm on a simple key value store featuring data replication, leader election, snapshots for a lagging follower, write ahead logging for crash recovery and empty heartbeats from leader to all followers.",
       tech: ["Go", "Protocol Buffers", "WAL"],
       github: "https://github.com/builtby-SHIV/raft",
     },
