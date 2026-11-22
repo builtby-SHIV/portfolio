@@ -8,10 +8,17 @@ export const metadata: Metadata = {
 };
 
 const PROJECTS = [
+    {
+      title: "Raft",
+      description:
+      "A key value store running on a single server fears the possibility of server crashing leading to unplanned downtime and lost client data. Using multiple servers for replication improves fault tolerance but introduces slow network recovery and continuous sync between all the servers as new constraints. Raft comes into the picture as an implementation of raft consensus algorithm by Diego Ongaro which features data replicaion from the leader (primary node) to all its followers (secondary nodes), handling a lagging follower, and leader election if the leader ever starts to lag behind. The client receives a successful response only when the data is committed by majority of the nodes, including the leader itself.",
+      tech: ["Go", "Protocol Buffers", "WAL"],
+      github: "https://github.com/builtby-SHIV/raft",
+    },
   {
     title: "Iron Bank",
     description:
-    "A Log-Structured Merge-Tree (LSM) based key-value storage engine built from scratch in Go. Features write-ahead logging with CRC32 checksums, skip list–backed memtable, SSTables with bloom filters and dense indexes and protobuf serialization — evolved incrementally from a simple in-memory hashmap.",
+    "A Log-Structured Merge-Tree (LSM) based key value storage engine built from scratch in Go. Features write ahead logging with CRC32 checksums, skip list backed memtable, SSTables with bloom filters and dense indexes and protobuf serialization evolved incrementally from a simple in-memory hashmap.",
     tech: ["Go", "Protocol Buffers", "LSM Tree", "WAL"],
     github: "https://github.com/builtby-SHIV/iron-bank",
   },
