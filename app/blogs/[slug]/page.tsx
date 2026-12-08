@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllBlogSlugs, getBlogBySlug } from "@/lib/blogs";
 import ScrollReveal from "@/app/components/ScrollReveal";
+import ThemeToggle from "@/app/components/ThemeToggle";
 import type { Metadata } from "next";
 
 interface PageProps {
@@ -66,6 +67,9 @@ export default async function BlogPostPage({ params }: PageProps) {
           >
             Writing
           </Link>
+          <span className="ml-auto">
+            <ThemeToggle />
+          </span>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">

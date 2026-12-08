@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Newsreader, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
-import ThemeToggle from "./components/ThemeToggle";
+import { Analytics } from "@vercel/analytics/next";
+import GopherBuddy from "./components/GopherBuddy";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -60,8 +61,9 @@ export default function RootLayout({
             `,
           }}
         />
-        <ThemeToggle />
         {children}
+        <GopherBuddy />
+        <Analytics />
       </body>
     </html>
   );

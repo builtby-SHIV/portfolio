@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getAllBlogs } from "@/lib/blogs";
 import ScrollReveal from "@/app/components/ScrollReveal";
+import ThemeToggle from "@/app/components/ThemeToggle";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -14,16 +15,12 @@ export default function BlogsPage() {
   return (
     <main className="mx-auto max-w-180 px-5 pt-8 md:pt-14 pb-16 md:pb-24">
       <ScrollReveal className="mb-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider mb-8 transition-colors"
-          style={{
-            fontFamily: "var(--font-jetbrains), monospace",
-            color: "var(--fg-faint)",
-          }}
-        >
-          <span aria-hidden="true">&larr;</span> Back to home
-        </Link>
+        <div className="mb-8 flex items-center justify-between">
+          <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
+            <span aria-hidden="true">&larr;</span> Back to home
+          </Link>
+          <ThemeToggle />
+        </div>
         <h1
           className="text-3xl md:text-4xl tracking-tight mb-3"
           style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}

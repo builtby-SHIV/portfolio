@@ -11,24 +11,33 @@
 }
 
 :root {
-  --bg: #ffffff;
-  --fg: #1f1f1f;
-  --fg-muted: #4b4b4b;
-  --fg-faint: #4e4e4e;
+  --bg: #fbfbfa;
+  --fg: #1c1c1c;
+  --fg-muted: #555555;
+  --fg-faint: #6b6b6b;
   --accent: oklch(0.5 0.115 268);
   --accent-hover: oklch(0.42 0.125 268);
-  --hairline: rgba(0, 0, 0, 0.08);
+  --hairline: rgba(0, 0, 0, 0.09);
+  --hover: rgba(0, 0, 0, 0.035);
+  --hairline-strong: rgba(0, 0, 0, 0.2);
+  --accent-soft: oklch(0.5 0.115 268 / 0.08);
   --selection-bg: oklch(0.5 0.115 268 / 0.12);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 .dark {
   --bg: #131313;
-  --fg: #e2e2e2;
+  --fg: #e6e6e6;
   --fg-muted: #a8a8a8;
-  --fg-faint: #a0a0a0;
+  --fg-faint: #8c8c8c;
   --accent: oklch(0.72 0.11 268);
   --accent-hover: oklch(0.78 0.12 268);
-  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hover: rgba(255, 255, 255, 0.05);
+  --hairline-strong: rgba(255, 255, 255, 0.22);
+  --accent-soft: oklch(0.72 0.11 268 / 0.14);
   --selection-bg: oklch(0.72 0.11 268 / 0.15);
 }
 
@@ -42,17 +51,19 @@ body {
   color: var(--fg);
   font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
-  line-height: 1.75;
-  letter-spacing: 0.005em;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition:
-    background-color 0.8s ease,
-    color 0.8s ease;
 }
 
 ::selection {
   background: var(--selection-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* ── Typography ── */
@@ -66,11 +77,28 @@ h3 {
   color: var(--fg);
 }
 
+/* Small mono section label */
+/* No margin here: unlayered CSS would beat Tailwind's mb-* utilities. */
+.eyebrow {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+
+.mono {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── Links ── */
 a {
   color: var(--accent);
   text-decoration: none;
-  transition: color 220ms ease;
+  transition: color 150ms ease;
 }
 
 a:hover {
@@ -80,19 +108,172 @@ a:hover {
   text-decoration-thickness: 1px;
 }
 
+/* Quiet link: muted until hovered, no underline */
+a.quiet {
+  color: var(--fg-muted);
+}
+
 /* ── Hairline dividers ── */
 hr {
   border: none;
   border-top: 1px solid var(--hairline);
 }
 
-/* ── Scroll reveal ── */
+/* ── Pressable list row ──
+ * Either the row itself is a link (a.row), or it holds a .row-link whose
+ * ::after covers the row, so a second link (.row-side) can sit on top. */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 2px;
+  padding: 14px 12px;
+  margin: 0 -12px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.row:active:not(:has(.row-side:active)) {
+  transform: scale(0.99);
+}
+
+a.row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+a.row-link:focus-visible {
+  outline: none;
+}
+
+.row:has(.row-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.row-side {
+  position: relative;
+  z-index: 1;
+  grid-row: span 2;
+  align-self: center;
+  padding: 10px 8px;
+  margin: -10px -8px;
+  border-radius: 8px;
+}
+
+.row-arrow {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--fg-faint);
+  opacity: 0.5;
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 150ms ease;
+}
+
+/* Pressable icon button */
+.press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.press:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--hover);
+    text-decoration: none;
+  }
+  .row:hover .row-arrow {
+    transform: translate(2px, -2px);
+    opacity: 1;
+  }
+  a.quiet:hover {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .press:hover {
+    background: var(--hover);
+    color: var(--fg);
+  }
+}
+
+/* ── Theme icon swap (stacked, cross-faded) ── */
+.theme-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition:
+    opacity 180ms ease,
+    transform 280ms var(--ease-out),
+    filter 180ms ease;
+}
+
+.theme-icon-sun,
+.dark .theme-icon-moon {
+  opacity: 0;
+  transform: scale(0.6) rotate(-60deg);
+  filter: blur(3px);
+}
+
+.dark .theme-icon-sun {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* ── Page entrance: one staggered rise on load ── */
+.rise {
+  opacity: 0;
+  animation: rise 560ms var(--ease-out) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Scroll reveal (inner pages) ── */
 .reveal {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(8px);
   transition:
-    opacity 220ms ease-out,
-    transform 220ms ease-out;
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
 }
 
 .reveal.visible {
@@ -101,40 +282,288 @@ hr {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise {
+    animation-name: fade;
+    animation-duration: 200ms;
+  }
   .reveal {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  html {
-    scroll-behavior: auto;
+  .row:active,
+  .press:active {
+    transform: none;
+  }
+  .theme-icon {
+    transition: opacity 150ms ease;
+  }
+  .packet {
+    display: none;
   }
 }
 
-/* ── View Transition (dark mode burst) ── */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+/* ── Project diagram ── */
+.diagram {
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--hover);
 }
 
-::view-transition-old(root) {
-  z-index: 1;
+.diagram-edge {
+  stroke: var(--hairline-strong);
+  stroke-width: 1.5;
+  transition: stroke 200ms ease;
 }
 
-::view-transition-new(root) {
-  z-index: 2;
-  clip-path: circle(0% at var(--toggle-x, 50%) var(--toggle-y, 50%));
-  animation: vt-expand 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.diagram-edge.active {
+  stroke: var(--accent);
 }
 
-@keyframes vt-expand {
+.diagram-node rect {
+  fill: var(--bg);
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+  transition:
+    fill 200ms ease,
+    stroke 200ms ease;
+}
+
+.diagram-node.active rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.diagram-label {
+  fill: var(--fg);
+  font-family: var(--font-hanken), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.diagram-sub {
+  fill: var(--fg-faint);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10.5px;
+}
+
+/* A packet travels its edge once per step; moving on screen → ease-in-out. */
+.packet {
+  fill: var(--accent);
+  opacity: 0;
+  animation: travel 1100ms var(--ease-in-out) var(--d, 0ms) both;
+}
+
+@keyframes travel {
   0% {
-    clip-path: circle(0% at var(--toggle-x, 50%) var(--toggle-y, 50%));
+    transform: translate(var(--x0), var(--y0));
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1));
+    opacity: 0;
+  }
+}
+
+.diagram-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  padding: 12px 12px 14px;
+  margin: 0 -12px;
+  box-sizing: content-box;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg-faint);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.diagram-step.active {
+  color: var(--fg);
+  background: var(--hover);
+}
+
+.diagram-step-num {
+  padding-top: 3px;
+}
+
+.diagram-step-title {
+  display: block;
+  font-weight: 500;
+}
+
+.diagram-step-body {
+  display: block;
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+.diagram-step.active .diagram-step-body {
+  color: var(--fg-muted);
+}
+
+/* Constant motion → linear. */
+.diagram-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.6;
+  transform-origin: left;
+  animation: progress var(--step-ms) linear forwards;
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
   }
   to {
-    clip-path: circle(150vmax at var(--toggle-x, 50%) var(--toggle-y, 50%));
+    transform: scaleX(1);
   }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .diagram-step:not(.active):hover {
+    color: var(--fg-muted);
+  }
+}
+
+/* ── Go gopher buddy ── */
+.gopher-root {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.gopher {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Own press feedback; no hover background (it read as a box around the sprite). */
+.gopher {
+  transition: transform 160ms var(--ease-out);
+}
+
+.gopher:active {
+  transform: scale(0.94);
+}
+
+.gopher:focus-visible {
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.gopher-waddle {
+  transform-origin: 50% 100%;
+}
+
+.gopher-svg {
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.gopher-pupils {
+  transition: transform 120ms ease;
+}
+
+.gopher-eyes-closed {
+  opacity: 0;
+}
+
+/* Asleep: eyes close, body breathes, bubble inflates in time with each breath. */
+.gopher.asleep .gopher-eyes-open {
+  opacity: 0;
+}
+
+.gopher.asleep .gopher-eyes-closed {
+  opacity: 1;
+}
+
+.gopher.asleep .gopher-svg {
+  animation: gopher-breathe 1.6s ease-in-out infinite alternate;
+}
+
+.gopher-bubble {
+  fill: rgba(190, 228, 255, 0.45);
+  stroke: rgba(120, 180, 220, 0.9);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: 0% 50%; /* grows out of the nostril */
+  opacity: 0;
+  transform: scale(1.35); /* where it ends up when it pops */
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms var(--ease-out);
+}
+
+.gopher.asleep .gopher-bubble {
+  opacity: 1;
+  transition: opacity 250ms ease 350ms;
+  animation: gopher-bubble 1.6s ease-in-out 350ms infinite alternate backwards;
+}
+
+@keyframes gopher-breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+@keyframes gopher-bubble {
+  from {
+    transform: scale(0.15);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gopher.asleep .gopher-svg {
+    animation: none;
+  }
+  .gopher.asleep .gopher-bubble {
+    animation: none;
+    transform: scale(0.8);
+  }
+}
+
+/* ── Theme switch: short cross-fade of the whole page ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease;
 }
 
 /* ── Blog Post Prose Typography ── */
