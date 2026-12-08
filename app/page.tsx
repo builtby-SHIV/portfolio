@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import ThemeToggle from "./components/ThemeToggle";
 import { getAllBlogs } from "@/lib/blogs";
 import { PROJECTS } from "@/lib/projects";
+import { getVisitorCount } from "@/lib/goatcounter";
 
 const LINKS = [
   { label: "GitHub", href: "https://github.com/builtby-SHIV" },
@@ -46,8 +47,9 @@ function shortDate(iso: string) {
   return d.toLocaleDateString("en-US", { month: "short", day: "2-digit", timeZone: "UTC" });
 }
 
-export default function Home() {
+export default async function Home() {
   const blogs = getAllBlogs();
+  const visitors = await getVisitorCount();
 
   return (
     <main className="mx-auto max-w-160 px-6 pt-16 md:pt-22 pb-20 md:pb-24">
@@ -198,7 +200,9 @@ export default function Home() {
         <span>
           Always happy to chat — <a href="mailto:shivshukla00514@gmail.com">say hello</a>.
         </span>
-        <span className="mono">To infinity and beyond</span>
+        <span className="mono tabular-nums">
+          {visitors && <>{visitors} visitors · </>}To infinity and beyond
+        </span>
       </footer>
     </main>
   );

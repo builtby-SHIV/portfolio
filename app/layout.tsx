@@ -3,6 +3,8 @@ import { Newsreader, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import GopherBuddy from "./components/GopherBuddy";
+import GoatCounter from "./components/GoatCounter";
+import { GOATCOUNTER_CODE } from "@/lib/goatcounter";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -61,8 +63,17 @@ export default function RootLayout({
             `,
           }}
         />
+        {GOATCOUNTER_CODE && (
+          // Must run before count.js: we count views ourselves (see GoatCounter.tsx).
+          <Script
+            id="goatcounter-settings"
+            strategy="beforeInteractive"
+            dangerouslySetInnerHTML={{ __html: "window.goatcounter = { no_onload: true };" }}
+          />
+        )}
         {children}
         <GopherBuddy />
+        <GoatCounter />
         <Analytics />
       </body>
     </html>
