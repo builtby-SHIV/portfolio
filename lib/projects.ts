@@ -36,6 +36,8 @@ export interface Diagram {
 export interface Project {
   slug: string;
   title: string;
+  /** Descriptive page title for search results and share cards. */
+  seoTitle: string;
   href: string;
   /** One line, shown in lists. */
   blurb: string;
@@ -48,6 +50,7 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     slug: "raft",
+    seoTitle: "Raft: a consensus key-value store in Go",
     title: "Raft",
     href: "https://github.com/builtby-SHIV/raft",
     blurb:
@@ -147,6 +150,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "iron-bank",
+    seoTitle: "Iron Bank: an LSM-tree storage engine in Go",
     title: "Iron Bank",
     href: "https://github.com/builtby-SHIV/iron-bank",
     blurb:
@@ -220,6 +224,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "aakaar",
+    seoTitle: "Aakaar: a podcast studio in the browser",
     title: "Aakaar",
     href: "https://github.com/builtby-SHIV/aakaar",
     blurb: "Podcast studio in the browser — host, record, edit and export without leaving the tab.",
@@ -286,6 +291,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "scribbl",
+    seoTitle: "Scribbl: real-time multiplayer draw-and-guess",
     title: "Scribbl",
     href: "https://github.com/builtby-SHIV/scribbl",
     blurb: "Server-authoritative multiplayer draw-and-guess with stroke sync and late-joiner replay.",

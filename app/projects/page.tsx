@@ -2,13 +2,17 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import ScrollReveal from "@/app/components/ScrollReveal";
 import ThemeToggle from "@/app/components/ThemeToggle";
+import ProjectIllustration from "@/app/components/ProjectIllustration";
+import { ShippingScene } from "@/app/components/PortfolioArt";
 import { PROJECTS } from "@/lib/projects";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Projects — Shiv",
+export const metadata: Metadata = pageMeta({
+  title: "Projects",
   description:
-    "Things I've built across backend systems, distributed architectures, and real-time web applications.",
-};
+    "Projects by Shiv: a Raft consensus key-value store, an LSM-tree storage engine in Go, a browser podcast studio, and a real-time multiplayer drawing game.",
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   return (
@@ -20,15 +24,23 @@ export default function ProjectsPage() {
           </Link>
           <ThemeToggle />
         </div>
-        <h1 className="mb-3 text-3xl md:text-4xl tracking-tight">Projects</h1>
-        <p style={{ color: "var(--fg-muted)" }}>
-          Backend systems, real-time engines, and tools I&apos;ve built.
-        </p>
+        <div className="grid items-end gap-x-6 sm:grid-cols-[minmax(0,1fr)_170px]">
+          <div>
+            <h1 className="mb-3 text-3xl md:text-4xl tracking-tight">Projects</h1>
+            <p style={{ color: "var(--fg-muted)" }}>
+              Backend systems, real-time engines, and tools I&apos;ve built.
+            </p>
+          </div>
+          <div className="hidden sm:block">
+            <ShippingScene />
+          </div>
+        </div>
       </ScrollReveal>
 
       <ScrollReveal as="section" className="mb-16">
         {PROJECTS.map((p) => (
-          <div key={p.slug} className="row py-5">
+          <div key={p.slug} className="row row-illo py-5 [--illo-size:48px] sm:[--illo-size:72px]">
+            <ProjectIllustration slug={p.slug} />
             <Link href={`/projects/${p.slug}`} className="row-link font-serif text-xl font-medium">
               {p.title}
             </Link>

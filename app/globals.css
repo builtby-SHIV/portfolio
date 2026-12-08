@@ -22,6 +22,18 @@
   --hairline-strong: rgba(0, 0, 0, 0.2);
   --accent-soft: oklch(0.5 0.115 268 / 0.08);
   --selection-bg: oklch(0.5 0.115 268 / 0.12);
+  --bg-line: rgba(28, 28, 28, 0.06);
+  --bg-line-strong: rgba(28, 28, 28, 0.1);
+  --bg-dot: rgba(28, 28, 28, 0.18);
+  --bg-glow: oklch(0.6 0.13 268 / 0.16);
+  --bg-glow-2: oklch(0.72 0.12 200 / 0.14);
+  --bg-grain: 0.05;
+  --star: rgba(28, 28, 28, 0.22);
+  --bg-topo: rgba(28, 28, 28, 0.16);
+  --bg-net-link: rgba(28, 28, 28, 0.12);
+  --bg-net-node: oklch(0.5 0.115 268 / 0.4);
+  --bg-dither: oklch(0.5 0.115 268 / 0.2);
+  --bg-beam: oklch(0.6 0.13 268 / 0.07);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -39,6 +51,18 @@
   --hairline-strong: rgba(255, 255, 255, 0.22);
   --accent-soft: oklch(0.72 0.11 268 / 0.14);
   --selection-bg: oklch(0.72 0.11 268 / 0.15);
+  --bg-line: rgba(255, 255, 255, 0.045);
+  --bg-line-strong: rgba(255, 255, 255, 0.08);
+  --bg-dot: rgba(255, 255, 255, 0.13);
+  --bg-glow: oklch(0.6 0.15 268 / 0.2);
+  --bg-glow-2: oklch(0.6 0.12 200 / 0.14);
+  --bg-grain: 0.06;
+  --star: rgba(255, 255, 255, 0.42);
+  --bg-topo: rgba(255, 255, 255, 0.15);
+  --bg-net-link: rgba(255, 255, 255, 0.1);
+  --bg-net-node: oklch(0.72 0.11 268 / 0.45);
+  --bg-dither: oklch(0.72 0.11 268 / 0.24);
+  --bg-beam: oklch(0.7 0.13 268 / 0.08);
 }
 
 /* ── Base ── */
@@ -64,6 +88,176 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/* ── Page background ──
+ * One fixed layer behind everything, picked by <html data-bg="…">:
+ * dither | network | topo | stars | rings | beam | dots | iso | iso-aurora | blueprint | aurora. Faded toward the edges so text stays clean. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+[data-bg="dots"] body::before {
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Isometric grid: the same 30° lines the illustrations are drawn on. */
+[data-bg="iso"] body::before {
+  background-image:
+    repeating-linear-gradient(30deg, var(--bg-line) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(150deg, var(--bg-line) 0 1px, transparent 1px 26px);
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 10%, #000 25%, transparent 100%);
+}
+
+[data-bg="blueprint"] body::before {
+  background-image:
+    linear-gradient(var(--bg-line-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-line-strong) 1px, transparent 1px),
+    linear-gradient(var(--bg-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-line) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: center -1px;
+  mask-image: radial-gradient(ellipse 75% 80% at 50% 0%, #000 20%, transparent 95%);
+}
+
+/* 1-bit ordered (Bayer) dither of a glow from the top: public/bg-dither.png,
+ * drawn at its native size so every dot stays crisp, tinted per theme. */
+[data-bg="dither"] body::before {
+  background-color: var(--bg-dither);
+  mask-image: url("/bg-dither.png");
+  mask-size: 2400px 1200px;
+  mask-position: center top;
+  mask-repeat: no-repeat;
+}
+
+/* A network map: faint links (public/bg-net-links.svg), accent nodes (bg-net-nodes.svg). */
+[data-bg="network"] body::before,
+[data-bg="network"] body::after {
+  mask-composite: intersect;
+  mask-size: cover, 100% 100%;
+  mask-position: center top;
+  mask-repeat: no-repeat;
+}
+
+[data-bg="network"] body::before {
+  background-color: var(--bg-net-link);
+  mask-image:
+    url("/bg-net-links.svg"),
+    radial-gradient(ellipse 110% 90% at 50% 0%, #000 30%, transparent 100%);
+}
+
+[data-bg="network"] body::after {
+  background-color: var(--bg-net-node);
+  mask-image:
+    url("/bg-net-nodes.svg"),
+    radial-gradient(ellipse 110% 90% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Topographic contour lines (public/bg-topo.svg), tinted by the theme via a mask. */
+[data-bg="topo"] body::before {
+  background-color: var(--bg-topo);
+  mask-image:
+    url("/bg-topo.svg"),
+    radial-gradient(ellipse 110% 95% at 50% 0%, #000 35%, transparent 100%);
+  mask-composite: intersect;
+  mask-size: cover, 100% 100%;
+  mask-position: center top;
+  mask-repeat: no-repeat;
+}
+
+/* A sparse starfield (two tile sizes, so the repeat is hard to spot). */
+[data-bg="stars"] body::before {
+  background-image:
+    radial-gradient(circle at 165px 77px, var(--star) 0.66px, transparent 1.26px),
+    radial-gradient(circle at 24px 37px, var(--star) 0.83px, transparent 1.43px),
+    radial-gradient(circle at 48px 187px, var(--star) 0.73px, transparent 1.33px),
+    radial-gradient(circle at 259px 109px, var(--star) 0.51px, transparent 1.11px),
+    radial-gradient(circle at 222px 214px, var(--star) 0.53px, transparent 1.13px),
+    radial-gradient(circle at 46px 217px, var(--star) 0.52px, transparent 1.12px),
+    radial-gradient(circle at 63px 114px, var(--star) 0.75px, transparent 1.35px),
+    radial-gradient(circle at 31px 203px, var(--star) 0.52px, transparent 1.12px),
+    radial-gradient(circle at 113px 23px, var(--star) 0.72px, transparent 1.32px),
+    radial-gradient(circle at 68px 148px, var(--star) 0.67px, transparent 1.27px),
+    radial-gradient(circle at 60px 157px, var(--star) 0.72px, transparent 1.32px),
+    radial-gradient(circle at 92px 52px, var(--star) 0.73px, transparent 1.33px),
+    radial-gradient(circle at 96px 190px, var(--star) 0.54px, transparent 1.14px),
+    radial-gradient(circle at 32px 30px, var(--star) 0.75px, transparent 1.35px),
+    radial-gradient(circle at 254px 348px, var(--star) 1.17px, transparent 1.77px),
+    radial-gradient(circle at 397px 160px, var(--star) 1.13px, transparent 1.73px),
+    radial-gradient(circle at 232px 185px, var(--star) 1.05px, transparent 1.65px),
+    radial-gradient(circle at 406px 92px, var(--star) 1.25px, transparent 1.85px),
+    radial-gradient(circle at 124px 41px, var(--star) 1.19px, transparent 1.79px),
+    radial-gradient(circle at 268px 253px, var(--star) 1.34px, transparent 1.94px);
+  background-size: 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, 410px 410px, 410px 410px, 410px 410px, 410px 410px, 410px 410px, 410px 410px;
+  mask-image: linear-gradient(#000 0%, #000 45%, transparent 100%);
+}
+
+[data-bg="stars"] body::after {
+  z-index: -2;
+  background: radial-gradient(70% 45% at 50% -8%, var(--bg-glow), transparent 75%);
+}
+
+/* Concentric rings from two corners, like signals crossing. */
+[data-bg="rings"] body::before {
+  background:
+    repeating-radial-gradient(circle at 0% 0%, transparent 0 31px, var(--bg-line-strong) 31px 32px),
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 31px, var(--bg-line) 31px 32px);
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 10%, transparent 100%);
+}
+
+/* One soft beam of light from the top, with grain. */
+[data-bg="beam"] body::before {
+  background:
+    radial-gradient(38% 60% at 50% -12%, var(--bg-glow), transparent 70%),
+    conic-gradient(from 180deg at 50% -20%, transparent 160deg, var(--bg-beam) 175deg, var(--bg-beam) 185deg, transparent 200deg);
+  mask-image: linear-gradient(#000, transparent 80%);
+}
+
+[data-bg="beam"] body::after {
+  opacity: var(--bg-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Iso grid with the aurora's colour washes behind it. */
+[data-bg="iso-aurora"] body::before {
+  background-image:
+    repeating-linear-gradient(30deg, var(--bg-line) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(150deg, var(--bg-line) 0 1px, transparent 1px 26px);
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 100%);
+}
+
+[data-bg="iso-aurora"] body::after {
+  z-index: -2;
+  background:
+    radial-gradient(38% 42% at 8% 0%, var(--bg-glow), transparent 70%),
+    radial-gradient(34% 38% at 96% 18%, var(--bg-glow-2), transparent 70%);
+}
+
+/* Soft colour washes at the edges, with a little film grain on top. */
+[data-bg="aurora"] body::before {
+  background:
+    radial-gradient(38% 42% at 8% 0%, var(--bg-glow), transparent 70%),
+    radial-gradient(34% 38% at 96% 18%, var(--bg-glow-2), transparent 70%),
+    radial-gradient(50% 40% at 50% 108%, var(--bg-glow), transparent 70%);
+}
+
+[data-bg="aurora"] body::after {
+  opacity: var(--bg-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ── Typography ── */
@@ -447,115 +641,295 @@ a.row-link:focus-visible {
   }
 }
 
-/* ── Go gopher buddy ── */
-.gopher-root {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 40;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.gopher {
+/* ── Project spot illustrations ── */
+.illo {
   display: block;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Own press feedback; no hover background (it read as a box around the sprite). */
-.gopher {
-  transition: transform 160ms var(--ease-out);
-}
-
-.gopher:active {
-  transform: scale(0.94);
-}
-
-.gopher:focus-visible {
-  outline-offset: 4px;
+  width: var(--illo-size, 56px);
+  height: var(--illo-size, 56px);
+  padding: 4px;
+  border: 1px solid var(--hairline);
   border-radius: 12px;
+  background: var(--hover);
+  transition: border-color 150ms ease;
 }
 
-.gopher-waddle {
-  transform-origin: 50% 100%;
+.illo svg * {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.gopher-svg {
-  display: block;
-  overflow: visible;
-  transform-origin: 50% 100%;
+.illo .illo-line {
+  stroke: var(--fg-muted);
 }
 
-.gopher-pupils {
-  transition: transform 120ms ease;
+.illo .illo-faint {
+  stroke: var(--hairline-strong);
 }
 
-.gopher-eyes-closed {
-  opacity: 0;
+.illo .illo-accent {
+  stroke: var(--accent);
 }
 
-/* Asleep: eyes close, body breathes, bubble inflates in time with each breath. */
-.gopher.asleep .gopher-eyes-open {
-  opacity: 0;
+.illo .illo-dash {
+  stroke-dasharray: 2.5 3;
 }
 
-.gopher.asleep .gopher-eyes-closed {
-  opacity: 1;
+.illo .illo-bg {
+  fill: var(--bg);
 }
 
-.gopher.asleep .gopher-svg {
-  animation: gopher-breathe 1.6s ease-in-out infinite alternate;
+.illo .illo-soft {
+  fill: var(--accent-soft);
 }
 
-.gopher-bubble {
-  fill: rgba(190, 228, 255, 0.45);
-  stroke: rgba(120, 180, 220, 0.9);
-  stroke-width: 1;
-  transform-box: fill-box;
-  transform-origin: 0% 50%; /* grows out of the nostril */
-  opacity: 0;
-  transform: scale(1.35); /* where it ends up when it pops */
+.illo .illo-fill {
+  fill: var(--accent);
+}
+
+/* A list row that leads with an illustration. */
+.row-illo {
+  grid-template-columns: var(--illo-size, 56px) minmax(0, 1fr) auto;
+}
+
+.row-illo > .illo {
+  grid-row: span 2;
+  align-self: start;
+  margin-right: -6px;
+}
+
+/* Narrow screens: illustration, title and link share a line; the blurb gets full width. */
+@media (max-width: 639px) {
+  .row-illo > .illo,
+  .row-illo > .row-side {
+    grid-row: auto;
+    align-self: center;
+  }
+  .row-illo > .row-link {
+    align-self: center;
+  }
+  .row-illo > :last-child {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .illo {
+    border-color: var(--hairline-strong);
+  }
+}
+
+/* ── Project cards (landing page) ── */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  overflow: hidden;
   transition:
-    opacity 120ms ease-out,
-    transform 120ms var(--ease-out);
+    border-color 150ms ease,
+    transform 160ms var(--ease-out);
 }
 
-.gopher.asleep .gopher-bubble {
-  opacity: 1;
-  transition: opacity 250ms ease 350ms;
-  animation: gopher-bubble 1.6s ease-in-out 350ms infinite alternate backwards;
+.card:active:not(:has(.row-side:active)) {
+  transform: scale(0.99);
 }
 
-@keyframes gopher-breathe {
-  from {
-    transform: scale(1, 1);
-  }
-  to {
-    transform: scale(1.03, 0.97);
+.card:has(.row-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.card-art {
+  padding: 14px 18px 2px;
+  background: var(--hover);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.card .row-side {
+  margin: 0 -8px -10px;
+  align-self: flex-start;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--hairline-strong);
   }
 }
 
-@keyframes gopher-bubble {
-  from {
-    transform: scale(0.15);
-  }
-  to {
-    transform: scale(1);
-  }
+/* ── Isometric project scenes ── */
+.scene {
+  --ink: #23201c;
+  --p-t: #fbf8f1;
+  --p-l: #ebe4d6;
+  --p-r: #d6cdbc;
+  --s-t: #e6e1d6;
+  --s-l: #cec6b6;
+  --s-r: #b4ab9a;
+  --w-t: #ecd6ae;
+  --w-l: #d6ba8a;
+  --w-r: #bc9c6c;
+  --d-t: #5d5a55;
+  --d-l: #46433f;
+  --d-r: #343230;
+  --a-t: color-mix(in oklch, var(--accent) 45%, white);
+  --a-l: color-mix(in oklch, var(--accent) 75%, white);
+  --a-r: var(--accent);
+  --water: color-mix(in oklch, var(--accent) 16%, var(--bg));
+
+  display: block;
+
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--hover);
+}
+
+.dark .scene {
+  --ink: #0e0d0c;
+  --p-t: #dcd6cb;
+  --p-l: #c2bbad;
+  --p-r: #a69e90;
+  --s-t: #57534c;
+  --s-l: #45423c;
+  --s-r: #36332f;
+  --w-t: #c9b38c;
+  --w-l: #ad966f;
+  --w-r: #8f7a57;
+  --a-t: color-mix(in oklch, var(--accent) 70%, white);
+  --a-l: var(--accent);
+  --a-r: color-mix(in oklch, var(--accent) 70%, black);
+  --water: color-mix(in oklch, var(--accent) 22%, var(--bg));
+}
+
+.scene svg * {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.scene .face * {
+  vector-effect: non-scaling-stroke;
+}
+
+.scene .p-t { fill: var(--p-t); }
+.scene .p-l { fill: var(--p-l); }
+.scene .p-r { fill: var(--p-r); }
+.scene .s-t { fill: var(--s-t); }
+.scene .s-l { fill: var(--s-l); }
+.scene .s-r { fill: var(--s-r); }
+.scene .w-t { fill: var(--w-t); }
+.scene .w-l { fill: var(--w-l); }
+.scene .w-r { fill: var(--w-r); }
+.scene .d-t { fill: var(--d-t); }
+.scene .d-l { fill: var(--d-l); }
+.scene .d-r { fill: var(--d-r); }
+.scene .a-t { fill: var(--a-t); }
+.scene .a-l { fill: var(--a-l); }
+.scene .a-r { fill: var(--a-r); }
+
+.scene .ink,
+.scene .hair,
+.scene .beat,
+.scene .wave,
+.scene .stroke,
+.scene .ink-thick { fill: none; }
+.scene .hair { stroke-width: 1.25; opacity: 0.45; }
+.scene .ink-thick { stroke-width: 3; }
+.scene .ink-fill { fill: var(--ink); stroke: none; }
+.scene .beat { stroke: var(--a-r); stroke-width: 2.5; }
+.scene .wave { stroke: var(--a-r); opacity: 0.6; }
+.scene .stroke { stroke: var(--a-r); stroke-width: 3.5; }
+.scene .water { fill: var(--water); stroke-width: 1.5; }
+.scene .shadow { fill: var(--ink); stroke: none; opacity: 0.1; }
+.scene .screen { fill: #fffdf8; }
+.scene .key { fill: var(--d-r); stroke-width: 1; }
+.scene .led { fill: var(--a-r); stroke-width: 1; }
+.scene .lit { fill: #ffd76a; stroke-width: 1; }
+.scene .unlit { fill: var(--a-r); stroke-width: 1; }
+.scene .rec { fill: #e5484d; stroke: none; }
+
+.scene .steam { fill: none; stroke: var(--fg-faint); stroke-width: 1.5; opacity: 0.6; }
+.scene .coffee { fill: #6b4a33; stroke-width: 1.5; }
+.scene .on-accent { fill: var(--p-t); }
+
+.scene-bare {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.scene text {
+  stroke: none;
+  fill: var(--ink);
+  font-family: var(--font-jetbrains), monospace;
+  font-weight: 700;
+}
+.scene .t-sm { font-size: 11px; }
+.scene .t-xs { font-size: 8px; }
+.scene .ok { fill: #2f8a55; }
+
+/* Gentle, looping motion; all of it stops for reduced motion. */
+.s-bob { animation: s-bob 3.2s ease-in-out infinite alternate; }
+.s-float { animation: s-bob 2.6s ease-in-out var(--d, 0ms) infinite alternate; }
+.s-flag { transform-box: fill-box; transform-origin: 0 50%; animation: s-flag 1.4s ease-in-out infinite alternate; }
+.s-dash { stroke-dasharray: 4 6; animation: s-dash 900ms linear infinite; }
+.s-blink { animation: s-blink 1.6s steps(1) var(--d, 0ms) infinite; }
+.s-blink-soft { animation: s-blink-soft 2.4s ease-in-out infinite; }
+.s-spin { transform-box: fill-box; transform-origin: center; animation: s-spin 9s linear infinite; }
+.s-pulse { animation: s-pulse 1.5s ease-out var(--d, 0ms) infinite; }
+.s-wave { animation: s-wave 2.4s ease-in-out var(--d, 0ms) infinite alternate; }
+.s-play { animation: s-play 6s linear infinite; }
+.s-draw { stroke-dasharray: 90; animation: s-draw 4.5s var(--ease-in-out) infinite; }
+
+.s-steam { animation: s-steam 2.8s ease-out var(--d, 0ms) infinite; }
+.s-lower { animation: s-lower 3.6s var(--ease-in-out) infinite alternate; }
+.s-flame { transform-box: fill-box; transform-origin: 50% 0; animation: s-flame 180ms ease-in-out infinite alternate; }
+.s-puff { transform-box: fill-box; transform-origin: center; animation: s-puff 1.8s ease-out var(--d, 0ms) infinite; }
+
+@keyframes s-steam {
+  0% { opacity: 0; transform: translateY(4px); }
+  40% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes s-lower { from { transform: translateY(-14px); } to { transform: translateY(0); } }
+@keyframes s-flame { to { transform: scaleY(0.75); } }
+@keyframes s-puff {
+  0% { opacity: 0.9; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(1.5) translateY(6px); }
+}
+@keyframes s-bob { to { transform: translateY(-4px); } }
+@keyframes s-flag { from { transform: skewY(-5deg) scaleX(0.94); } to { transform: skewY(4deg); } }
+@keyframes s-dash { to { stroke-dashoffset: -20; } }
+@keyframes s-blink { 50% { opacity: 0.25; } }
+@keyframes s-blink-soft { 50% { opacity: 0.55; } }
+@keyframes s-spin { to { transform: rotate(360deg); } }
+@keyframes s-pulse { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes s-wave { to { transform: translateX(6px); } }
+@keyframes s-play { to { transform: translateX(112px); } }
+@keyframes s-draw {
+  0% { stroke-dashoffset: 90; opacity: 1; }
+  55%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gopher.asleep .gopher-svg {
-    animation: none;
-  }
-  .gopher.asleep .gopher-bubble {
-    animation: none;
-    transform: scale(0.8);
+  .scene * {
+    animation: none !important;
   }
 }
 
@@ -685,4 +1059,37 @@ a.row-link:focus-visible {
 
 .blog-content a:hover {
   color: var(--accent-hover);
+}
+
+/* ── Opaque surfaces (after their own rules, so these win) ── */
+/* Surfaces sit on the page colour so the background never shows through them. */
+.diagram,
+.card,
+.illo,
+.scene:not(.scene-bare) {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+
+.card-art {
+  background: var(--hover);
+}
+
+.card {
+  background-image: none;
+}
+
+/* ── Profile picture ── */
+.pfp {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+.pfp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

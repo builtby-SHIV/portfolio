@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Newsreader, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
-import GopherBuddy from "./components/GopherBuddy";
 import GoatCounter from "./components/GoatCounter";
 import { GOATCOUNTER_CODE } from "@/lib/goatcounter";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -30,9 +30,39 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shiv — To Infinity And Beyond",
-  description:
-    "CS student building software. Open to SWE and AI/ML internships.",
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: `%s — ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [...SITE.keywords],
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    title: SITE.title,
+    description: SITE.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: SITE.twitter,
+    title: SITE.title,
+    description: SITE.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
+    { media: "(prefers-color-scheme: dark)", color: "#131313" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -44,6 +74,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${newsreader.variable} ${hanken.variable} ${jetbrains.variable}`}
+      data-bg="topo"
       suppressHydrationWarning
     >
       <body className="antialiased">
@@ -72,7 +103,6 @@ export default function RootLayout({
           />
         )}
         {children}
-        <GopherBuddy />
         <GoatCounter />
         <Analytics />
       </body>

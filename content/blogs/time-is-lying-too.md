@@ -7,7 +7,7 @@ readTime: "6 min read"
 mediumUrl: "PASTE_MEDIUM_URL_HERE"
 ---
 
-Check part 1 of this blog [here](/blogs/distributed-systems-foundations).
+Check part 1 of this blog [here](/blogs/the-network-is-LYING-to-you).
 
 
 ## 1.5 Time and Ordering

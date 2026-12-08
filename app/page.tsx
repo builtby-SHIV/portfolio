@@ -1,6 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { SITE, pageMeta, personLd } from "@/lib/site";
+import JsonLd from "./components/JsonLd";
 import type { CSSProperties } from "react";
 import ThemeToggle from "./components/ThemeToggle";
+import ProjectScene from "./components/ProjectScene";
+import { Rocket } from "./components/PortfolioArt";
 import { getAllBlogs } from "@/lib/blogs";
 import { PROJECTS } from "@/lib/projects";
 import { getVisitorCount } from "@/lib/goatcounter";
@@ -38,6 +44,8 @@ const TOOLKIT: [string, string][] = [
   ["Data", "PostgreSQL, MongoDB, Drizzle"],
 ];
 
+export const metadata: Metadata = pageMeta({ description: SITE.description, path: "/" });
+
 /** Non-uniform stagger: early items close together, later ones tighter still. */
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -53,9 +61,30 @@ export default async function Home() {
 
   return (
     <main className="mx-auto max-w-160 px-6 pt-16 md:pt-22 pb-20 md:pb-24">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            personLd,
+            {
+              "@type": "WebSite",
+              "@id": `${SITE.url}/#website`,
+              url: SITE.url,
+              name: SITE.title,
+              description: SITE.description,
+              inLanguage: "en",
+              author: { "@id": personLd["@id"] },
+            },
+          ],
+        }}
+      />
+
       {/* ── Header ── */}
       <header className="rise flex items-center justify-between gap-4 mb-10" style={delay(0)}>
         <div className="flex flex-wrap items-center gap-3.5">
+          <span className="pfp" aria-hidden="true">
+            <Image src="/pfp/pfp.png" alt="" width={192} height={192} priority className="pfp-img" />
+          </span>
           <h1 className="m-0 text-[34px] leading-[1.1] tracking-[-0.02em]">Shiv</h1>
           <span
             className="mono inline-flex items-center gap-2 rounded-full border px-2.5 py-1"
@@ -102,28 +131,37 @@ export default async function Home() {
             All projects
           </Link>
         </div>
-        {PROJECTS.map((p) => (
-          <div key={p.slug} className="row">
-            <Link href={`/projects/${p.slug}`} className="row-link font-medium">
-              {p.title}
-            </Link>
-            <a
-              href={p.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="row-side quiet mono"
-              aria-label={`${p.title} on GitHub`}
-            >
-              GitHub ↗
-            </a>
-            <span className="text-[15px] text-pretty" style={{ color: "var(--fg-muted)" }}>
-              {p.blurb}{" "}
-              <span className="mono whitespace-nowrap" style={{ color: "var(--fg-faint)" }}>
-                · {p.tech[0]}
-              </span>
-            </span>
-          </div>
-        ))}
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          {PROJECTS.map((p) => (
+            <article key={p.slug} className="card">
+              <div className="card-art">
+                <ProjectScene slug={p.slug} bare />
+              </div>
+              <div className="card-body">
+                <Link href={`/projects/${p.slug}`} className="row-link font-medium">
+                  {p.title}
+                </Link>
+                <p className="m-0 text-[15px] text-pretty" style={{ color: "var(--fg-muted)" }}>
+                  {p.blurb}
+                </p>
+                <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+                  <span className="mono" style={{ color: "var(--fg-faint)" }}>
+                    {p.tech.slice(0, 2).join(" · ")}
+                  </span>
+                  <a
+                    href={p.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="row-side quiet mono"
+                    aria-label={`${p.title} on GitHub`}
+                  >
+                    GitHub ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       {/* ── Toolkit ── */}
@@ -200,8 +238,11 @@ export default async function Home() {
         <span>
           Always happy to chat — <a href="mailto:shivshukla00514@gmail.com">say hello</a>.
         </span>
-        <span className="mono tabular-nums">
+        <span className="mono inline-flex items-center gap-2 tabular-nums">
           {visitors && <>{visitors} visitors · </>}To infinity and beyond
+          <span className="-my-4 w-6">
+            <Rocket />
+          </span>
         </span>
       </footer>
     </main>

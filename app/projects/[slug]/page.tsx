@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import ProjectDiagram from "@/app/components/ProjectDiagram";
 import { PROJECTS, getProject } from "@/lib/projects";
+import { SITE, absoluteUrl, pageMeta, personLd } from "@/lib/site";
+import JsonLd from "@/app/components/JsonLd";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -16,8 +18,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const project = getProject((await params).slug);
-  if (!project) return { title: "Project not found — Shiv" };
-  return { title: `${project.title} — Shiv`, description: project.blurb };
+  if (!project) return { title: "Project not found", robots: { index: false } };
+  return pageMeta({
+    title: project.seoTitle,
+    description: project.description,
+    path: `/projects/${project.slug}`,
+  });
 }
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
@@ -32,6 +38,28 @@ export default async function ProjectPage({ params }: PageProps) {
 
   return (
     <main className="mx-auto max-w-160 px-6 pt-10 md:pt-16 pb-20 md:pb-24">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "SoftwareSourceCode",
+              name: project.title,
+              headline: project.seoTitle,
+              description: project.description,
+              url: absoluteUrl(`/projects/${project.slug}`),
+              codeRepository: project.href,
+              programmingLanguage: project.tech,
+              author: { ...personLd },
+              isPartOf: { "@id": `${SITE.url}/#website` },
+            },
+            {
+            "@type": "BreadcrumbList",
+            itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") }, { "@type": "ListItem", position: 2, name: "Projects", item: absoluteUrl("/projects") }, { "@type": "ListItem", position: 3, name: project.title, item: absoluteUrl(`/projects/${project.slug}`) }]
+          },
+          ],
+        }}
+      />
       <div className="rise mb-10 flex items-center justify-between" style={delay(0)}>
         <Link href="/projects" className="quiet eyebrow inline-flex items-center gap-1.5">
           <span aria-hidden="true">&larr;</span> All projects

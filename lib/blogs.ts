@@ -30,6 +30,11 @@ export interface BlogPost extends BlogPostSummary {
   htmlContent: string;
 }
 
+/** Ignore placeholders like "PASTE_MEDIUM_URL_HERE" so no broken link is rendered. */
+function realUrl(url?: string) {
+  return url && /^https?:\/\//.test(url) ? url : undefined;
+}
+
 function calculateReadingTime(text: string): string {
   const wordsPerMinute = 200;
   const words = text.trim().split(/\s+/).length;
@@ -71,7 +76,7 @@ export function getAllBlogs(): BlogPostSummary[] {
         summary: frontmatter.summary || "",
         readTime: frontmatter.readTime || calculateReadingTime(content),
         tags: frontmatter.tags || [],
-        mediumUrl: frontmatter.mediumUrl,
+        mediumUrl: realUrl(frontmatter.mediumUrl),
       };
     });
 
@@ -108,7 +113,7 @@ export async function getBlogBySlug(slug: string): Promise<BlogPost | null> {
     summary: frontmatter.summary || "",
     readTime: frontmatter.readTime || calculateReadingTime(content),
     tags: frontmatter.tags || [],
-    mediumUrl: frontmatter.mediumUrl,
+    mediumUrl: realUrl(frontmatter.mediumUrl),
     content,
     htmlContent,
   };

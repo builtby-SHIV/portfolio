@@ -4,6 +4,8 @@ import { getAllBlogSlugs, getBlogBySlug } from "@/lib/blogs";
 import ScrollReveal from "@/app/components/ScrollReveal";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import type { Metadata } from "next";
+import { absoluteUrl, pageMeta, personLd } from "@/lib/site";
+import JsonLd from "@/app/components/JsonLd";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -23,14 +25,19 @@ export async function generateMetadata({
   const blog = await getBlogBySlug(slug);
 
   if (!blog) {
-    return {
-      title: "Blog Not Found — Shiv",
-    };
+    return { title: "Post not found", robots: { index: false } };
   }
 
   return {
-    title: `${blog.title} — Shiv`,
-    description: blog.summary,
+    ...pageMeta({
+      title: blog.title,
+      description: blog.summary,
+      path: `/blogs/${blog.slug}`,
+      type: "article",
+      publishedTime: blog.date,
+      tags: blog.tags,
+    }),
+    keywords: blog.tags,
   };
 }
 
@@ -44,6 +51,29 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   return (
     <main className="mx-auto max-w-180 px-5 pt-8 md:pt-14 pb-16 md:pb-24">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "BlogPosting",
+              headline: blog.title,
+              description: blog.summary,
+              datePublished: blog.date,
+              keywords: blog.tags,
+              url: absoluteUrl(`/blogs/${blog.slug}`),
+              mainEntityOfPage: absoluteUrl(`/blogs/${blog.slug}`),
+              image: absoluteUrl(`/blogs/${blog.slug}/opengraph-image`),
+              author: { ...personLd },
+              ...(blog.mediumUrl && { sameAs: blog.mediumUrl }),
+            },
+            {
+            "@type": "BreadcrumbList",
+            itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") }, { "@type": "ListItem", position: 2, name: "Writing", item: absoluteUrl("/blogs") }, { "@type": "ListItem", position: 3, name: blog.title, item: absoluteUrl(`/blogs/${blog.slug}`) }]
+          },
+          ],
+        }}
+      />
       <ScrollReveal className="mb-8">
         <div className="flex items-center gap-4 mb-8">
           <Link

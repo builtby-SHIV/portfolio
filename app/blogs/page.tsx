@@ -2,12 +2,16 @@ import Link from "next/link";
 import { getAllBlogs } from "@/lib/blogs";
 import ScrollReveal from "@/app/components/ScrollReveal";
 import ThemeToggle from "@/app/components/ThemeToggle";
+import { NotebookScene } from "@/app/components/PortfolioArt";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Writing — Shiv",
-  description: "Articles and engineering notes on systems, backend, and web technologies.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Writing",
+  description:
+    "Articles by Shiv on distributed systems, storage engines and backend engineering: LSM trees, consistency models, logical clocks, and service communication.",
+  path: "/blogs",
+});
 
 export default function BlogsPage() {
   const blogs = getAllBlogs();
@@ -21,6 +25,8 @@ export default function BlogsPage() {
           </Link>
           <ThemeToggle />
         </div>
+        <div className="grid items-end gap-x-6 sm:grid-cols-[minmax(0,1fr)_200px]">
+          <div>
         <h1
           className="text-3xl md:text-4xl tracking-tight mb-3"
           style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
@@ -30,6 +36,11 @@ export default function BlogsPage() {
         <p className="text-base" style={{ color: "var(--fg-muted)" }}>
           Thoughts, technical deep dives, and lessons learned while building systems.
         </p>
+          </div>
+          <div className="hidden sm:block">
+            <NotebookScene />
+          </div>
+        </div>
       </ScrollReveal>
 
       <hr className="mb-12 md:mb-14" />
