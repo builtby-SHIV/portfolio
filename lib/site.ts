@@ -21,7 +21,7 @@ export const SITE = {
   title: "Shiv — Backend & Distributed Systems",
   tagline: "To infinity and beyond",
   description:
-    "Shiv is a CS undergraduate building backend and distributed systems from scratch — Raft consensus, an LSM-tree storage engine, and real-time web apps in Go and TypeScript. Open to SWE internships.",
+    "I'm a backend engineer working with TypeScript and Golang.",
   keywords: [
     "Shiv",
     "software engineer",

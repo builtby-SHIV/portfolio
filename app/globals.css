@@ -1093,3 +1093,13 @@ a.row-link:focus-visible {
   height: 100%;
   object-fit: cover;
 }
+
+/* ── Inline language logos in body text ── */
+.lang-icon {
+  display: inline-block;
+  height: 1.05em;
+  width: 1.05em;
+  vertical-align: -0.17em;
+  margin-inline: 0.05em;
+}
+.lang-icon-wide { width: 1.85em; }

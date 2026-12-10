@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SITE, pageMeta, personLd } from "@/lib/site";
 import JsonLd from "./components/JsonLd";
+import { GoIcon, TypeScriptIcon } from "./components/LangIcon";
 import type { CSSProperties } from "react";
 import ThemeToggle from "./components/ThemeToggle";
 import ProjectScene from "./components/ProjectScene";
@@ -100,7 +101,7 @@ export default async function Home() {
       {/* ── Intro ── */}
       <section className="rise mb-7" style={delay(70)}>
         <p className="mb-3.5 text-[17px] text-pretty">
-          I'm an engineer who likes to work with TypeScript and Golang for backend and distributed systems. I like to find out the {" "}
+          I&apos;m an engineer who likes to work with <TypeScriptIcon /> and <GoIcon /> for backend and distributed systems. I like to find out the {" "}
           <em className="font-serif text-[18px] leading-none">why</em> behind a system: how it is designed, scaled
           and kept reliable in production.
         </p>
