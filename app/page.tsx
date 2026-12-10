@@ -100,8 +100,8 @@ export default async function Home() {
       {/* ── Intro ── */}
       <section className="rise mb-7" style={delay(70)}>
         <p className="mb-3.5 text-[17px] text-pretty">
-          CS undergraduate who likes backend and distributed systems — mostly the{" "}
-          <em className="font-serif text-[18px] leading-none">why</em> behind them: how they are designed, scaled
+          I'm an engineer who likes to work with TypeScript and Golang for backend and distributed systems. I like to find out the {" "}
+          <em className="font-serif text-[18px] leading-none">why</em> behind a system: how it is designed, scaled
           and kept reliable in production.
         </p>
         <p className="text-pretty" style={{ color: "var(--fg-muted)" }}>
