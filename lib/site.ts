@@ -49,6 +49,9 @@ export const SITE = {
 
 export const absoluteUrl = (path = "/") => new URL(path, SITE.url).toString();
 
+/** The Markdown twin of a page path: "/" → "/index.md", "/projects" → "/projects.md". */
+export const mdPath = (path: string) => (path === "/" ? "/index.md" : `${path.replace(/\/$/, "")}.md`);
+
 /**
  * Metadata for one page: its canonical URL plus matching Open Graph and Twitter
  * fields. (Child pages replace the layout's openGraph object, so set it whole.)
@@ -72,7 +75,7 @@ export function pageMeta({
   return {
     ...(title && { title }),
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: { "text/markdown": mdPath(path) } },
     openGraph: {
       type,
       siteName: SITE.name,
