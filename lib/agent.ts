@@ -142,8 +142,30 @@ export async function llmsFullTxt() {
   return [homeMd(), ...PROJECTS.map(projectMd), ...posts.filter(Boolean)].join("\n\n");
 }
 
-export function markdownResponse(body: string, type = "text/markdown") {
+/** Body of a 404 for agents: what was asked for, and where the real content is. */
+export function notFoundMd(path: string) {
+  return `# 404 — Not found
+
+There is no page at \`${path}\` on ${SITE.name}'s portfolio.
+
+## What exists
+
+- [Home](${absoluteUrl("/index.md")})
+${PROJECTS.map(projectLine).join("\n")}
+${getAllBlogs().map(postLine).join("\n")}
+
+## For agents
+
+- Site index: ${absoluteUrl("/llms.txt")}
+- Everything in one file: ${absoluteUrl("/llms-full.txt")}
+- Resource manifest (ARD): ${absoluteUrl("/.well-known/ard.json")}
+- Sitemap: ${absoluteUrl("/sitemap.xml")}
+`;
+}
+
+export function markdownResponse(body: string, type = "text/markdown", status = 200) {
   return new Response(body, {
+    status,
     headers: {
       "Content-Type": `${type}; charset=utf-8`,
       "X-Robots-Tag": "noindex",

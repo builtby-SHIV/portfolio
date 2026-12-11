@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /* Content negotiation for AI agents: a page request that prefers
- * `text/markdown` gets the page's Markdown twin (served from app/md).
- * Every HTML response also advertises that twin in a `Link` header. */
+ * `text/markdown` gets the page's Markdown twin (served from app/md), and an
+ * unknown path gets a Markdown 404 that points to what does exist.
+ * Every HTML response also advertises the twin, llms.txt and the ARD manifest
+ * in `Link` headers. */
 
 const mdTwin = (pathname: string) => (pathname === "/" ? "/index.md" : `${pathname}.md`);
 
@@ -30,9 +32,12 @@ export function proxy(request: NextRequest) {
   res.headers.set("Vary", "Accept");
   res.headers.append("Link", `<${twin}>; rel="alternate"; type="text/markdown"`);
   res.headers.append("Link", `</llms.txt>; rel="describedby"; type="text/plain"`);
+  res.headers.append("Link", `</.well-known/ard.json>; rel="ard"; type="application/json"`);
   return res;
 }
 
 export const config = {
-  matcher: ["/", "/projects", "/projects/:slug", "/blogs", "/blogs/:slug"],
+  // Every page path: skips Next internals and anything with a file extension
+  // (assets, .md twins, llms.txt, /.well-known/*).
+  matcher: ["/((?!_next/|.*\\.).*)"],
 };

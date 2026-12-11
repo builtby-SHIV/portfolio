@@ -2,12 +2,13 @@
  * (/index.md, /projects.md, /projects/<slug>.md, /blogs.md, /blogs/<slug>.md)
  * and through proxy.ts for requests that send `Accept: text/markdown`. */
 
-import { blogMd, blogsMd, homeMd, markdownResponse, projectMd, projectsMd } from "@/lib/agent";
+import { blogMd, blogsMd, homeMd, markdownResponse, notFoundMd, projectMd, projectsMd } from "@/lib/agent";
 import { getAllBlogSlugs } from "@/lib/blogs";
 import { PROJECTS } from "@/lib/projects";
 
 export const dynamic = "force-static";
-export const dynamicParams = false;
+// Unknown paths still reach GET so they get a Markdown 404 (see notFoundMd).
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return [
@@ -30,5 +31,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path?: 
     body = p ? projectMd(p) : null;
   } else if (section === "blogs" && !slug) body = blogsMd();
   else if (section === "blogs") body = await blogMd(slug);
-  return body ? markdownResponse(body) : new Response("Not found", { status: 404 });
+  if (body) return markdownResponse(body);
+  const path = "/" + ((await params).path ?? []).join("/");
+  return markdownResponse(notFoundMd(path), "text/markdown", 404);
 }

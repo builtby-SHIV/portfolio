@@ -17,7 +17,8 @@ A project needs **four** things. Do all four in one change.
 | 4 | Line-art thumbnail | `app/components/ProjectIllustration.tsx` → `ART` | `/projects` list |
 
 Sitemap, share image (`opengraph-image.tsx`), structured data, metadata and the agent-facing
-files (`/llms.txt`, `/llms-full.txt`, the `.md` page twins — see `lib/agent.ts`) are generated from
+files (`/llms.txt`, `/llms-full.txt`, the `.md` page twins and Markdown 404s — `lib/agent.ts`;
+the ARD manifest — `app/.well-known/ard.json`; WebMCP tools — `lib/webmcp.ts`) are generated from
 `PROJECTS` and `content/blogs` automatically — don't touch them. Landing-page copy (intro, links,
 toolkit, essays) lives in `lib/profile.ts` so the Markdown versions stay in sync with the page.
 

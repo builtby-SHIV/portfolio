@@ -39,10 +39,12 @@ export default async function Home() {
               "@type": "WebSite",
               "@id": `${SITE.url}/#website`,
               url: SITE.url,
-              name: SITE.title,
+              name: SITE.name,
+              alternateName: SITE.title,
               description: SITE.description,
               inLanguage: "en",
               author: { "@id": personLd["@id"] },
+              publisher: { "@id": personLd["@id"] },
             },
           ],
         }}

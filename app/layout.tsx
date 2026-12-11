@@ -5,6 +5,9 @@ import { Analytics } from "@vercel/analytics/next";
 import GoatCounter from "./components/GoatCounter";
 import { GOATCOUNTER_CODE } from "@/lib/goatcounter";
 import { SITE } from "@/lib/site";
+import { PROJECTS } from "@/lib/projects";
+import { getAllBlogSlugs } from "@/lib/blogs";
+import { webMcpScript } from "@/lib/webmcp";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -77,6 +80,11 @@ export default function RootLayout({
       data-bg="topo"
       suppressHydrationWarning
     >
+      <head>
+        {/* Agentic Resource Discovery manifest and the llms.txt index, for AI agents. */}
+        <link rel="ard" href="/.well-known/ard.json" type="application/json" />
+        <link rel="alternate" href="/llms.txt" type="text/plain" title="llms.txt" />
+      </head>
       <body className="antialiased">
         <Script
           id="theme-init"
@@ -103,6 +111,13 @@ export default function RootLayout({
           />
         )}
         {children}
+        {/* WebMCP: read-only tools for in-browser AI agents (see lib/webmcp.ts). */}
+        <script
+          id="webmcp-tools"
+          dangerouslySetInnerHTML={{
+            __html: webMcpScript({ projects: PROJECTS.map((p) => p.slug), posts: getAllBlogSlugs() }),
+          }}
+        />
         <GoatCounter />
         <Analytics />
       </body>
