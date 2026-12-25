@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Sheet from "@/app/components/Sheet";
-import PageTools from "@/app/components/PageTools";
-import ProjectTitle from "@/app/components/ProjectTitle";
+import Hatch from "@/app/components/Hatch";
+import MovingTitle from "@/app/components/MovingTitle";
 import ProjectDiagram from "@/app/components/ProjectDiagram";
 import { PROJECTS, getProject } from "@/lib/projects";
 import { SITE, absoluteUrl, pageMeta, personLd } from "@/lib/site";
@@ -63,14 +63,13 @@ export default async function ProjectPage({ params }: PageProps) {
         <Link href="/projects" className="quiet eyebrow inline-flex items-center gap-1.5">
           <span aria-hidden="true">&larr;</span> All projects
         </Link>
-        <PageTools />
       </div>
 
       <header className="mb-10">
-        <h1 className="mb-3 text-4xl md:text-[44px] tracking-tight">
-          <ProjectTitle slug={project.slug}>{project.title}</ProjectTitle>
+        <h1 className="mb-3 text-3xl tracking-tight">
+          <MovingTitle id={`project-${project.slug}`}>{project.title}</MovingTitle>
         </h1>
-        <p className="mb-5 text-[17px] text-pretty" style={{ color: "var(--fg-muted)" }}>
+        <p className="mb-5 text-base text-pretty" style={{ color: "var(--fg-muted)" }}>
           {project.blurb}
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -86,32 +85,34 @@ export default async function ProjectPage({ params }: PageProps) {
             </svg>
             View on GitHub
           </a>
-          <span className="mono" style={{ color: "var(--fg-faint)" }}>
+          <span className="mono tag">
             {project.tech.join(" · ")}
           </span>
         </div>
       </header>
 
-      <section className="mb-14">
+      <section>
         <ProjectDiagram diagram={project.diagram} title={project.title} />
       </section>
 
-      <section className="mb-16">
+      <Hatch />
+      <section>
         <h2 className="eyebrow mb-3">Overview</h2>
         <p className="text-pretty">{project.description}</p>
       </section>
 
+      <Hatch />
       <nav
         aria-label="More projects"
-        className="grid grid-cols-2 gap-4 border-t border-(--hairline) pt-6 text-sm"
+        className="grid grid-cols-2 gap-4 text-sm"
       >
         <Link href={`/projects/${prev.slug}`} className="quiet flex flex-col gap-1">
           <span className="eyebrow">&larr; Previous</span>
-          <span className="font-serif text-lg">{prev.title}</span>
+          <span className="font-serif text-xl">{prev.title}</span>
         </Link>
         <Link href={`/projects/${next.slug}`} className="quiet flex flex-col items-end gap-1 text-right">
           <span className="eyebrow">Next &rarr;</span>
-          <span className="font-serif text-lg">{next.title}</span>
+          <span className="font-serif text-xl">{next.title}</span>
         </Link>
       </nav>
     </Sheet>

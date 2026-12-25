@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Newsreader, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import Background from "./components/Background";
+import Dock from "./components/Dock";
 import GoatCounter from "./components/GoatCounter";
-import { MusicAudio } from "./components/Music";
 import { GOATCOUNTER_CODE } from "@/lib/goatcounter";
 import { SITE } from "@/lib/site";
 import { PROJECTS } from "@/lib/projects";
@@ -63,8 +64,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f1ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0c" },
+    { media: "(prefers-color-scheme: light)", color: "#dbe7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
   colorScheme: "light dark",
 };
@@ -78,7 +79,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${newsreader.variable} ${hanken.variable} ${jetbrains.variable}`}
-      data-bg="topo"
+      data-bg="scene"
       data-scroll-behavior="smooth" // lets Next jump to the top on navigation instead of scrolling there
       suppressHydrationWarning
     >
@@ -112,8 +113,9 @@ export default function RootLayout({
             dangerouslySetInnerHTML={{ __html: "window.goatcounter = { no_onload: true };" }}
           />
         )}
+        <Background />
         {children}
-        <MusicAudio />
+        <Dock />
         {/* WebMCP: read-only tools for in-browser AI agents (see lib/webmcp.ts). */}
         <script
           id="webmcp-tools"

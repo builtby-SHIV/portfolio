@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -7,15 +5,12 @@ import { SITE, pageMeta, personLd } from "@/lib/site";
 import JsonLd from "./components/JsonLd";
 import { GoIcon, TypeScriptIcon } from "./components/LangIcon";
 import Sheet from "./components/Sheet";
-import ThemeToggle from "./components/ThemeToggle";
-import ProjectTitle from "./components/ProjectTitle";
+import Hatch from "./components/Hatch";
+import MovingTitle from "./components/MovingTitle";
 import EmailButton from "./components/EmailButton";
-import DitherFooter from "./components/DitherFooter";
-import DriveBanner from "./components/DriveBanner";
 import { getAllBlogs } from "@/lib/blogs";
 import { PROJECTS } from "@/lib/projects";
-import { SONG } from "@/lib/song";
-import { FAVORITE_ESSAYS, LINKS, TOOLKIT } from "@/lib/profile";
+import { FAVORITE_ESSAYS, LINKS } from "@/lib/profile";
 import { getVisitorCount } from "@/lib/goatcounter";
 
 export const metadata: Metadata = pageMeta({ description: SITE.description, path: "/" });
@@ -32,7 +27,7 @@ function shortDate(iso: string) {
 function SectionHead({ title, href, link }: { title: string; href?: string; link?: string }) {
   return (
     <div className="section-head sheet-pad">
-      <h2 className="m-0 text-[26px]">{title}</h2>
+      <h2 className="m-0 text-2xl">{title}</h2>
       {href && (
         <Link href={href} className="quiet -my-2 py-2 text-sm">
           {link}
@@ -68,28 +63,24 @@ export default async function Home() {
         }}
       />
 
-      {/* ── Banner and intro ── */}
-      <DriveBanner music={existsSync(join(process.cwd(), "public", SONG.src))} />
-      <section id="intro" className="sheet-pad relative pb-11">
-        <header className="mb-7 flex items-end gap-4">
-          <span className="pfp pfp-overlap" aria-hidden="true">
+      {/* ── Intro ── */}
+      <section id="intro" className="sheet-pad pt-8 pb-11 sm:pt-10">
+        <header className="mb-7 flex flex-wrap items-center gap-4">
+          <span className="pfp" aria-hidden="true">
             <Image src="/pfp/pfp.png" alt="" width={208} height={208} priority className="pfp-img" />
           </span>
-          <div className="min-w-0 flex-1 pt-3">
-            <h1 className="m-0 text-[36px] leading-[1.1] tracking-[-0.02em]">Shiv</h1>
-            <p className="m-0 text-[15px]" style={{ color: "var(--fg-muted)" }}>
+          <div className="min-w-0 flex-1">
+            <h1 className="m-0 text-3xl leading-[1.1] tracking-[-0.02em]">Shiv</h1>
+            <p className="m-0 text-sm" style={{ color: "var(--fg-muted)" }}>
               Backend and distributed systems
             </p>
           </div>
-          <span className="mt-2 -mr-3 self-start">
-            <ThemeToggle />
-          </span>
         </header>
 
         <div>
-          <p className="mb-3.5 text-[18px] leading-[1.6] text-pretty">
+          <p className="mb-3.5 text-base leading-[1.6] text-pretty">
             I&apos;m an engineer who likes to work with <TypeScriptIcon /> and <GoIcon /> for backend and distributed
-            systems. I like to find out the <em className="font-serif text-[19px] leading-none">why</em> behind a
+            systems. I like to find out the <em className="font-serif text-[1.06em] leading-none">why</em> behind a
             system: how it is designed, scaled and kept reliable in production.
           </p>
           <p className="text-pretty" style={{ color: "var(--fg-muted)" }}>
@@ -98,7 +89,7 @@ export default async function Home() {
           </p>
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
+        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <EmailButton email={EMAIL} />
           <nav aria-label="Elsewhere" className="flex flex-wrap gap-x-5">
             {PROFILES.map((l) => (
@@ -113,93 +104,59 @@ export default async function Home() {
           Open to internships and freelance
         </p>
       </section>
+      <Hatch />
 
       {/* ── Projects ── */}
       <section id="projects">
         <SectionHead title="Projects" href="/projects" link="All projects" />
-        <div className="cells">
+        <ul className="stack sheet-pad">
           {PROJECTS.map((p) => (
-            <article key={p.slug} className="cell">
-              <h3 className="m-0 text-[21px]">
-                <Link href={`/projects/${p.slug}`} className="row-link">
-                  <ProjectTitle slug={p.slug}>{p.title}</ProjectTitle>
-                </Link>
-              </h3>
-              <p className="m-0 text-[15px] leading-[1.55] text-pretty" style={{ color: "var(--fg-muted)" }}>
-                {p.blurb}
-              </p>
-              <div className="mt-auto flex items-center justify-between gap-3 pt-3 text-sm">
-                <span style={{ color: "var(--fg-faint)" }}>{p.tech.slice(0, 2).join(", ")}</span>
-                <a
-                  href={p.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="row-side quiet"
-                  aria-label={`${p.title} on GitHub`}
-                >
-                  GitHub ↗
-                </a>
-              </div>
-            </article>
+            <li key={p.slug} className="stack-row">
+              <Link href={`/projects/${p.slug}`} className="stack-name">
+                <MovingTitle id={`project-${p.slug}`}>{p.title}</MovingTitle>
+              </Link>
+              <span className="stack-side">{p.tech[0]}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
+      <Hatch />
 
       {/* ── Writing ── */}
       <section id="writing">
         <SectionHead title="Writing" href="/blogs" link="All posts" />
-        <div className="sheet-pad pb-8">
+        <ul className="stack sheet-pad">
           {blogs.slice(0, 4).map((blog) => (
-            <Link key={blog.slug} href={`/blogs/${blog.slug}`} className="row items-baseline">
-              <span className="font-serif text-[20px] leading-[1.35]">{blog.title}</span>
-              <span className="text-sm whitespace-nowrap tabular-nums" style={{ color: "var(--fg-faint)" }}>
-                {shortDate(blog.date)}
-              </span>
-              <span
-                className="col-span-2 max-w-[62ch] text-[15px] leading-[1.55] text-pretty"
-                style={{ color: "var(--fg-muted)" }}
-              >
-                {blog.summary}
-              </span>
-            </Link>
+            <li key={blog.slug} className="stack-row">
+              <Link href={`/blogs/${blog.slug}`} className="stack-name">
+                <MovingTitle id={`post-${blog.slug}`}>{blog.title}</MovingTitle>
+              </Link>
+              <span className="stack-side">{shortDate(blog.date)}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
-
-      {/* ── Toolkit ── */}
-      <section id="toolkit">
-        <SectionHead title="Toolkit" />
-        <dl className="sheet-pad m-0 pt-1 pb-10 text-[15px]">
-          {TOOLKIT.map(([label, items]) => (
-            <div key={label} className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-6 py-2 sm:grid-cols-[130px_minmax(0,1fr)]">
-              <dt style={{ color: "var(--fg-faint)" }}>{label}</dt>
-              <dd className="m-0">{items}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <Hatch />
 
       {/* ── Favourite essays ── */}
       <section id="reading">
         <SectionHead title="Essays I keep rereading" />
-        <div className="sheet-pad pb-8">
+        <ul className="stack sheet-pad">
           {FAVORITE_ESSAYS.map((e) => (
-            <a key={e.href} href={e.href} target="_blank" rel="noopener noreferrer" className="row items-baseline">
-              <span className="font-serif text-[18px] leading-[1.35]">{e.title}</span>
-              <span aria-hidden="true" className="row-arrow text-[15px]">
-                ↗
-              </span>
-              <span className="text-sm" style={{ color: "var(--fg-faint)" }}>
-                {e.author}
-              </span>
-            </a>
+            <li key={e.href} className="stack-row">
+              <a href={e.href} target="_blank" rel="noopener noreferrer" className="stack-name">
+                {e.title}
+              </a>
+              <span className="stack-side">{e.author}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
+      <Hatch />
 
       {/* ── Contact ── */}
       <footer id="contact" className="sheet-foot sheet-pad">
-        <h2 className="mb-2 text-[26px]">Say hello</h2>
+        <h2 className="mb-2 text-2xl">Say hello</h2>
         <p className="mb-6 text-pretty" style={{ color: "var(--fg-muted)" }}>
           Always happy to chat. Email is best:{" "}
           <a href={`mailto:${EMAIL}`} className="break-words">
@@ -211,7 +168,6 @@ export default async function Home() {
           {visitors && <>, with {visitors} visitors so far</>}
         </p>
       </footer>
-      <DitherFooter />
     </Sheet>
   );
 }

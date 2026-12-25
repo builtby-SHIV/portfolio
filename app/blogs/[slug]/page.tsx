@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllBlogSlugs, getBlogBySlug } from "@/lib/blogs";
 import Sheet from "@/app/components/Sheet";
-import PageTools from "@/app/components/PageTools";
+import MovingTitle from "@/app/components/MovingTitle";
+import Hatch from "@/app/components/Hatch";
 import type { Metadata } from "next";
 import { absoluteUrl, pageMeta, personLd } from "@/lib/site";
 import JsonLd from "@/app/components/JsonLd";
@@ -86,7 +87,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           >
             <span aria-hidden="true">&larr;</span> Home
           </Link>
-          <span style={{ color: "var(--fg-faint)", fontSize: "0.8em" }}>/</span>
+          <span className="text-xs" style={{ color: "var(--fg-faint)" }}>/</span>
           <Link
             href="/blogs"
             className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider transition-colors"
@@ -97,9 +98,6 @@ export default async function BlogPostPage({ params }: PageProps) {
           >
             Writing
           </Link>
-          <span className="ml-auto">
-            <PageTools />
-          </span>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
@@ -112,7 +110,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           >
             {blog.date}
           </span>
-          <span style={{ color: "var(--fg-faint)", fontSize: "0.8em" }}>·</span>
+          <span className="text-xs" style={{ color: "var(--fg-faint)" }}>·</span>
           <span
             className="text-xs"
             style={{
@@ -125,20 +123,19 @@ export default async function BlogPostPage({ params }: PageProps) {
         </div>
 
         <h1
-          className="text-3xl md:text-4xl lg:text-[2.6rem] leading-[1.2] tracking-tight mb-4"
+          className="text-3xl leading-[1.2] tracking-tight mb-4"
           style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
         >
-          {blog.title}
+          <MovingTitle id={`post-${blog.slug}`}>{blog.title}</MovingTitle>
         </h1>
 
         {blog.tags && blog.tags.length > 0 && (
           <div
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs mb-2"
-            style={{ color: "var(--fg-faint)" }}
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 mono tag mb-2"
           >
             {blog.tags.map((tag, i, arr) => (
               <span key={tag} className="inline-flex items-center gap-x-2">
-                <span className="transition-colors duration-200 hover:text-[var(--fg)] cursor-default">
+                <span>
                   {tag}
                 </span>
                 {i < arr.length - 1 && <span className="select-none opacity-50">·</span>}
@@ -172,7 +169,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: blog.htmlContent }}
       />
 
-      <hr className="my-14 md:my-16" />
+      <Hatch />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
         <Link

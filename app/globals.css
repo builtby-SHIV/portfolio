@@ -10,20 +10,34 @@
   --color-accent: var(--accent);
 }
 
+/* The only text sizes on the site. Use these classes (or variables), never a one-off size. */
+@theme {
+  --text-xs: 11.5px; /* labels, dates, tech */
+  --text-sm: 13.5px; /* descriptions, small links */
+  --text-base: 15px; /* body text */
+  --text-xl: 18px; /* names in lists */
+  --text-2xl: 22px; /* section headings */
+  --text-3xl: 30px; /* page titles */
+}
+
 :root {
-  /* --page is the desk, --bg the sheet lying on it. */
-  --page: #f1f1ee;
-  --bg: #fcfcfb;
-  --fg: #1c1c1c;
-  --fg-muted: #555555;
-  --fg-faint: #6b6b6b;
-  --accent: oklch(0.5 0.115 268);
-  --accent-hover: oklch(0.42 0.125 268);
-  --hairline: rgba(0, 0, 0, 0.09);
-  --hover: rgba(0, 0, 0, 0.035);
-  --hairline-strong: rgba(0, 0, 0, 0.2);
-  --accent-soft: oklch(0.5 0.115 268 / 0.08);
-  --selection-bg: oklch(0.5 0.115 268 / 0.12);
+  /* The sheet and the page are one surface; only the stitching marks the column. Black, white and
+   * blue, on a pale blue sky in light: the space scene (components/space) paints its sky in --page. */
+  --page: #dbe7f5;
+  --bg: #dbe7f5;
+  --fg: #121722;
+  --fg-muted: #424b5c;
+  --fg-faint: #535d70;
+  --tag: #8a4208; /* the amber of the black hole, deep enough to read */
+  --repo: #53627a; /* links to a project's code */
+  --accent: #1a53ad;
+  --accent-hover: #123f88;
+  --hairline: rgb(18 38 78 / 0.13);
+  --stitch: rgb(18 38 78 / 0.34);
+  --hover: rgb(18 38 78 / 0.05);
+  --hairline-strong: rgb(18 38 78 / 0.26);
+  --accent-soft: rgb(26 83 173 / 0.1);
+  --selection-bg: rgb(26 83 173 / 0.18);
   --bg-line: rgba(28, 28, 28, 0.06);
   --bg-line-strong: rgba(28, 28, 28, 0.1);
   --bg-dot: rgba(28, 28, 28, 0.18);
@@ -42,18 +56,21 @@
 }
 
 .dark {
-  --page: #0c0c0c;
-  --bg: #141414;
-  --fg: #e6e6e6;
-  --fg-muted: #a8a8a8;
-  --fg-faint: #8c8c8c;
-  --accent: oklch(0.72 0.11 268);
-  --accent-hover: oklch(0.78 0.12 268);
-  --hairline: rgba(255, 255, 255, 0.1);
-  --hover: rgba(255, 255, 255, 0.05);
-  --hairline-strong: rgba(255, 255, 255, 0.22);
-  --accent-soft: oklch(0.72 0.11 268 / 0.14);
-  --selection-bg: oklch(0.72 0.11 268 / 0.15);
+  --page: #0a0a0a;
+  --bg: #0a0a0a;
+  --stitch: rgb(255 255 255 / 0.28);
+  --fg: #f2f4f7;
+  --fg-muted: #abb1bb;
+  --fg-faint: #8b919c;
+  --tag: #f0b462;
+  --repo: #d5dce6;
+  --accent: #8fc2ff;
+  --accent-hover: #b5d7ff;
+  --hairline: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.05);
+  --hairline-strong: rgb(255 255 255 / 0.22);
+  --accent-soft: rgb(143 194 255 / 0.14);
+  --selection-bg: rgb(143 194 255 / 0.24);
   --bg-line: rgba(255, 255, 255, 0.045);
   --bg-line-strong: rgba(255, 255, 255, 0.08);
   --bg-dot: rgba(255, 255, 255, 0.13);
@@ -77,6 +94,7 @@ body {
   background-color: var(--page);
   color: var(--fg);
   font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -95,7 +113,7 @@ body {
 
 /* ── Page background ──
  * One fixed layer behind everything, picked by <html data-bg="…">:
- * dither | network | topo | stars | rings | beam | dots | iso | iso-aurora | blueprint | aurora. Faded toward the edges so text stays clean. */
+ * scene (Background.tsx, mounted in the layout) | dither | network | topo | stars | rings | beam | dots | iso | iso-aurora | blueprint | aurora. Faded toward the edges so text stays clean. */
 body::before,
 body::after {
   content: "";
@@ -103,6 +121,25 @@ body::after {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+
+.page-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  /* It fades into the page before it reaches the sheet. */
+  --edge: calc(50% - var(--sheet) / 2);
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--edge) * 0.58),
+    rgb(0 0 0 / 0.45) calc(var(--edge) * 0.82),
+    transparent var(--edge) calc(100% - var(--edge)),
+    rgb(0 0 0 / 0.45) calc(100% - var(--edge) * 0.82),
+    #000 calc(100% - var(--edge) * 0.58)
+  );
 }
 
 [data-bg="dots"] body::before {
@@ -278,7 +315,7 @@ h3 {
 /* No margin here: unlayered CSS would beat Tailwind's mb-* utilities. */
 .eyebrow {
   font-family: var(--font-jetbrains), monospace;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -287,7 +324,7 @@ h3 {
 
 .mono {
   font-family: var(--font-jetbrains), monospace;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -340,7 +377,7 @@ hr {
 }
 
 a.row-link {
-  color: inherit;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -370,14 +407,10 @@ a.row-link:focus-visible {
   border-radius: 8px;
 }
 
-.row-arrow {
-  grid-row: span 2;
-  align-self: center;
-  color: var(--fg-faint);
-  opacity: 0.5;
-  transition:
-    transform 200ms var(--ease-out),
-    opacity 150ms ease;
+a.row-side,
+a.row-side:hover {
+  color: var(--repo);
+  font-weight: 600;
 }
 
 /* Pressable icon button */
@@ -397,9 +430,8 @@ a.row-link:focus-visible {
     background: var(--hover);
     text-decoration: none;
   }
-  .row:hover .row-arrow {
-    transform: translate(2px, -2px);
-    opacity: 1;
+  .row:hover .row-link {
+    color: var(--accent-hover);
   }
   a.quiet:hover {
     color: var(--fg);
@@ -556,7 +588,7 @@ a.row-link:focus-visible {
 
 .diagram-step-body {
   display: block;
-  font-size: 15px;
+  font-size: var(--text-sm);
   text-wrap: pretty;
 }
 
@@ -592,13 +624,31 @@ a.row-link:focus-visible {
   }
 }
 
-/* ── The sheet: every page is one framed column on the topo background ── */
+/* ── The sheet: every page is one framed column on the page background ── */
+/* The width of the column, on every page. */
+:root {
+  --sheet: 640px;
+}
+
 .sheet {
+  --hatch: repeating-linear-gradient(45deg, var(--hairline) 0 1px, transparent 1px 9px);
   --pad: 22px;
   position: relative;
-  max-width: 760px;
+  max-width: var(--sheet);
   margin: 0 auto;
+  min-height: 100dvh;
+  padding-top: 40px;
   background: var(--bg);
+}
+
+/* The hatched band every page opens with. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+  border-bottom: 1px dashed var(--stitch);
+  background: var(--hatch);
 }
 
 .sheet-pad {
@@ -606,7 +656,7 @@ a.row-link:focus-visible {
 }
 
 .sheet-page {
-  padding: 20px var(--pad) 56px;
+  padding: 68px var(--pad) 100px; /* room for the dock */
 }
 
 .sheet section,
@@ -619,147 +669,142 @@ a.row-link:focus-visible {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding-block: 32px 14px;
-  border-top: 1px solid var(--hairline);
+  padding-block: 32px 10px;
 }
 
 .sheet-foot {
-  padding-block: 32px;
-  border-top: 1px solid var(--hairline);
+  padding-block: 32px 100px; /* room for the dock */
 }
 
 @media (min-width: 800px) {
   .sheet {
     --pad: 40px;
-    margin-block: 56px 72px;
-    border: 1px solid var(--hairline);
-    border-radius: 16px;
-    overflow: clip;
+    border-inline: 1px dashed var(--stitch);
   }
   .sheet-page {
-    padding-block: 28px 64px;
+    padding-block: 80px 110px;
   }
 }
 
-/* ── Banner: the long drive, in pixel art (DriveBanner.tsx). Sunset in light, moonlight in dark.
- * The car and kraken colours must stay #rrggbb. ── */
-.banner {
-  --drive-sky-1: #3a2d6b;
-  --drive-sky-2: #6b3f8f;
-  --drive-sky-3: #b84f8d;
-  --drive-sky-4: #f07a6a;
-  --drive-sky-5: #ffb36b;
-  --drive-sun: #ffe6a3;
-  --drive-cloud: #f79a86;
-  --drive-far: #7a4494;
-  --drive-mid: #45337a;
-  --drive-sea: #2f5fa8;
-  --drive-wave: #4f93cf;
-  --drive-glint: #ffb36b;
-  --drive-hill: #28407c;
-  --drive-trunk: #1b1838;
-  --drive-leaf: #24573f;
-  --drive-leaf-light: #3f8a58;
-  --drive-road: #4a4a68;
-  --drive-edge: #8d95b8;
-  --drive-dash: #ffe6a3;
-  --drive-body: #e23b2e;
-  --drive-body-low: #a3202c;
-  --drive-shine: #ff8a5c;
-  --drive-glass: #2c3a5e;
-  --drive-trim: #1b1838;
-  --drive-rim: #e8ecf4;
-  --drive-lamp: #ffe6a3;
-  --drive-tail: #ff5a48;
-  --drive-kraken: #9a5bd0;
-  --drive-kraken-low: #7440a8;
-  --drive-sucker: #f2a0c8;
-  --drive-bird: #fff3dc;
-  position: relative;
-  height: 200px;
-  overflow: hidden;
-}
-
-.dark .banner {
-  --drive-sky-1: #080b1c;
-  --drive-sky-2: #0d1330;
-  --drive-sky-3: #141d47;
-  --drive-sky-4: #1c2759;
-  --drive-sky-5: #28356f;
-  --drive-sun: #eef1ff;
-  --drive-cloud: #46569c;
-  --drive-far: #1a2450;
-  --drive-mid: #101737;
-  --drive-sea: #0e1d42;
-  --drive-wave: #26407e;
-  --drive-glint: #9fb2f0;
-  --drive-hill: #0a1230;
-  --drive-trunk: #04060e;
-  --drive-leaf: #12301f;
-  --drive-leaf-light: #1f4d38;
-  --drive-road: #20243a;
-  --drive-edge: #56619a;
-  --drive-dash: #c9b87a;
-  --drive-body: #e5452f;
-  --drive-body-low: #9c2230;
-  --drive-shine: #ff8a5c;
-  --drive-glass: #24305c;
-  --drive-trim: #07091a;
-  --drive-rim: #b9c4ea;
-  --drive-lamp: #ffe9a8;
-  --drive-tail: #9c2230;
-  --drive-kraken: #7a50c4;
-  --drive-kraken-low: #56359a;
-  --drive-sucker: #c39aec;
-  --drive-bird: #aab6e6;
-}
-
-@media (min-width: 560px) {
-  .banner {
-    height: 236px;
-  }
-}
-
-.banner-canvas {
-  display: block;
-  image-rendering: pixelated;
-}
-
-/* ── The header's song (Music.tsx) ── */
-.music-button {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+/* ── Slanting lines that close a section (Hatch.tsx) ── */
+.hatch {
   height: 36px;
-  padding: 0 14px 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  border-block: 1px dashed var(--stitch);
+  background: var(--hatch);
+}
+
+/* Inner pages pad the whole sheet, so the band reaches back out to its edges. */
+.sheet-page .hatch {
+  margin: 48px calc(var(--pad) * -1);
+}
+
+/* ── Dock (Dock.tsx) ── */
+.dock {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--bg);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+  transform: translateX(-50%);
+  view-transition-name: dock;
+}
+
+.dock-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--fg-muted);
+}
+
+.dock-item[aria-current] {
+  background: var(--hover);
   color: var(--fg);
-  font-size: 13px;
+}
+
+button.dock-item {
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
-.banner .music-button:hover {
-  background: var(--bg);
+.dock-item[aria-pressed="true"] {
+  color: var(--accent);
 }
 
-.music-button::before {
-  content: "";
+.dock-rule {
+  width: 1px;
+  height: 20px;
+  margin-inline: 4px;
+  background: var(--hairline-strong);
+}
+
+.dock-item::after {
+  content: attr(data-tip);
   position: absolute;
-  inset: -4px; /* 44px touch target */
+  bottom: calc(100% + 11px);
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
 }
 
-/* ── Footer scene: the cursor is the sun (DitherFooter.tsx) ── */
-.dither-footer {
-  display: block;
-  width: 100%;
-  height: 168px;
-  image-rendering: pixelated;
-  touch-action: pan-y;
+.dock-item:focus-visible::after,
+.dock-item:has(:focus-visible)::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-item:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Phones have no margins to show the scene in, so no button for its sound either. */
+@media (max-width: 799px) {
+  .dock-wide {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .dock {
+    gap: 0;
+  }
+  .dock-item,
+  .dock-item button {
+    width: 38px;
+  }
+  .dock-rule {
+    margin-inline: 2px;
+  }
+}
+
+@media print {
+  .dock {
+    display: none;
+  }
+}
+
+/* Keeps the dock above the sheets during a page change. */
+::view-transition-group(dock) {
+  z-index: 2;
 }
 
 /* ── Email button: write or copy ── */
@@ -831,54 +876,49 @@ a.row-link:focus-visible {
   }
 }
 
-/* ── Project cells (landing page): a ruled grid that runs edge to edge ── */
-.cells {
-  display: grid;
-  border-top: 1px solid var(--hairline);
+/* ── Stacked lists on the landing page: a name, and one fact on the right ── */
+.stack {
+  margin: 0;
+  padding-block: 0 30px;
+  list-style: none;
 }
 
-.cell {
-  position: relative;
+.stack-row {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 22px var(--pad) 22px;
-  transition: background-color 150ms ease;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 7px;
 }
 
-.cell + .cell {
-  border-top: 1px solid var(--hairline);
+.stack-name {
+  color: var(--fg);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.4;
+  border-bottom: 1px dashed var(--stitch);
+  text-decoration: none;
+  transition: border-color 150ms ease;
 }
 
-.cell:has(.row-link:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.cell .row-side {
-  align-self: center;
-}
-
-@media (min-width: 620px) {
-  .cells {
-    grid-template-columns: 1fr 1fr;
-  }
-  .cell:nth-child(2) {
-    border-top: 0;
-  }
-  .cell:nth-child(even) {
-    border-left: 1px solid var(--hairline);
-  }
-  /* An odd project out takes the whole row. */
-  .cell:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
+.stack-side {
+  flex: none;
+  color: var(--fg-faint);
+  font-family: var(--font-jetbrains), monospace;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .cell:hover {
-    background: var(--hover);
+  .stack-name:hover {
+    border-bottom-color: var(--fg);
+    text-decoration: none;
   }
+}
+
+/* What a project or post is about, in the black hole's amber. */
+.tag {
+  color: var(--tag);
 }
 
 /* ── Theme switch: short cross-fade of the whole page ── */
@@ -908,7 +948,7 @@ a.row-link:focus-visible {
   }
 }
 
-/* A project's title travels from the list to its page and back (ProjectTitle.tsx). */
+/* The title of a project or post travels from the list to its page and back (MovingTitle.tsx). */
 ::view-transition-group(.morph) {
   z-index: 1; /* above the incoming sheet */
   animation-duration: 420ms;
@@ -930,7 +970,7 @@ a.row-link:focus-visible {
 
 /* ── Blog Post Prose Typography ── */
 .blog-content {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.8;
   color: var(--fg);
 }
@@ -950,29 +990,30 @@ a.row-link:focus-visible {
 }
 
 .blog-content h2 {
-  font-size: 1.75rem;
+  font-size: var(--text-2xl);
   font-weight: 500;
   margin-top: 2.75rem;
   margin-bottom: 1rem;
 }
 
 .blog-content h3 {
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: 500;
   margin-top: 2.5rem;
   margin-bottom: 0.85rem;
 }
 
 .blog-content h4 {
-  font-size: 1.35rem;
-  font-weight: 500;
+  font-size: var(--text-base);
+  font-weight: 600;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
 
 .blog-content h5 {
-  font-size: 1.2rem;
-  font-weight: 500;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--fg-muted);
   margin-top: 1.75rem;
   margin-bottom: 0.65rem;
 }
@@ -1003,7 +1044,7 @@ a.row-link:focus-visible {
 
 .blog-content code {
   font-family: var(--font-jetbrains), monospace;
-  font-size: 0.875em;
+  font-size: 0.85em;
   padding: 0.2em 0.4em;
   border-radius: 4px;
   background-color: var(--hairline);
@@ -1026,7 +1067,7 @@ a.row-link:focus-visible {
 .blog-content pre code {
   background: transparent;
   padding: 0;
-  font-size: 0.85rem;
+  font-size: 0.85em;
   line-height: 1.6;
 }
 
@@ -1049,7 +1090,7 @@ a.row-link:focus-visible {
   color: var(--accent-hover);
 }
 
-/* ── Opaque surface: the topo background must not show through a diagram ── */
+/* ── Opaque surface: the page background must not show through a diagram ── */
 .diagram {
   background-color: var(--bg);
   background-image: linear-gradient(var(--hover), var(--hover));
@@ -1068,23 +1109,6 @@ a.row-link:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* Overlaps the banner; the ring is the sheet showing through. */
-.pfp-overlap {
-  position: relative;
-  width: 84px;
-  height: 84px;
-  margin-top: -32px;
-  box-shadow: 0 0 0 5px var(--bg);
-}
-
-@media (min-width: 560px) {
-  .pfp-overlap {
-    width: 104px;
-    height: 104px;
-    margin-top: -48px;
-  }
 }
 
 /* ── Inline language logos in body text ── */

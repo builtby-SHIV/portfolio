@@ -3,7 +3,7 @@
  * twin of every page (/index.md, /projects.md, /projects/<slug>.md, …). */
 
 import { getAllBlogs, getBlogBySlug, type BlogPostSummary } from "./blogs";
-import { FAVORITE_ESSAYS, INTRO, LINKS, TOOLKIT } from "./profile";
+import { FAVORITE_ESSAYS, INTRO, LINKS } from "./profile";
 import { PROJECTS, type Project } from "./projects";
 import { SITE, absoluteUrl, mdPath } from "./site";
 
@@ -31,10 +31,6 @@ ${LINKS.map((l) => `- ${l.label}: ${l.href.replace(/^mailto:/, "")}`).join("\n")
 ## Projects
 
 ${PROJECTS.map(projectLine).join("\n")}
-
-## Toolkit
-
-${TOOLKIT.map(([k, v]) => `- **${k}:** ${v}`).join("\n")}
 
 ## Writing
 
@@ -117,7 +113,7 @@ ${INTRO[0].replace(/\*/g, "")} Every page on this site has a Markdown version: a
 
 ## About
 
-${link("Home", "/index.md", "intro, links, toolkit")}
+${link("Home", "/index.md", "intro, links")}
 ${LINKS.filter((l) => l.href.startsWith("http")).map((l) => `- [${l.label}](${l.href})`).join("\n")}
 
 ## Projects

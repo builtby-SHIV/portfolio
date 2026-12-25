@@ -31,10 +31,3 @@ export const FAVORITE_ESSAYS = [
     href: "https://blog.samaltman.com/the-days-are-long-but-the-decades-are-short",
   },
 ];
-
-export const TOOLKIT: [string, string][] = [
-  ["Languages", "Go, TypeScript, JavaScript, Python"],
-  ["Backend", "Node.js, Express, tRPC, Protocol Buffers"],
-  ["Frontend", "React, Next.js, TanStack Query, Tailwind CSS"],
-  ["Data", "PostgreSQL, MongoDB, Drizzle"],
-];

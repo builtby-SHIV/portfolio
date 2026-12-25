@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import ProjectTitle from "@/app/components/ProjectTitle";
+import MovingTitle from "@/app/components/MovingTitle";
 import Sheet from "@/app/components/Sheet";
-import PageTools from "@/app/components/PageTools";
+import Hatch from "@/app/components/Hatch";
 import { PROJECTS } from "@/lib/projects";
 import { pageMeta } from "@/lib/site";
 
@@ -21,32 +21,31 @@ export default function ProjectsPage() {
           <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
             <span aria-hidden="true">&larr;</span> Back to home
           </Link>
-          <PageTools />
         </div>
-        <h1 className="mb-3 text-3xl md:text-4xl tracking-tight">Projects</h1>
+        <h1 className="mb-3 text-3xl tracking-tight">Projects</h1>
         <p style={{ color: "var(--fg-muted)" }}>Backend systems, real-time engines, and tools I&apos;ve built.</p>
       </div>
 
-      <section className="mb-16">
+      <section className="mb-8">
         {PROJECTS.map((p) => (
           <div key={p.slug} className="row py-5">
             <Link href={`/projects/${p.slug}`} className="row-link font-serif text-xl font-medium">
-              <ProjectTitle slug={p.slug}>{p.title}</ProjectTitle>
+              <MovingTitle id={`project-${p.slug}`}>{p.title}</MovingTitle>
             </Link>
             <a
               href={p.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="row-side quiet mono"
+              className="row-side mono"
               aria-label={`${p.title} on GitHub`}
             >
               GitHub ↗
             </a>
             <span className="flex flex-col gap-2">
-              <span className="text-[15px] text-pretty" style={{ color: "var(--fg-muted)" }}>
+              <span className="text-sm text-pretty" style={{ color: "var(--fg-muted)" }}>
                 {p.blurb}
               </span>
-              <span className="mono" style={{ color: "var(--fg-faint)" }}>
+              <span className="mono tag">
                 {p.tech.join(" · ")}
               </span>
             </span>
@@ -54,7 +53,8 @@ export default function ProjectsPage() {
         ))}
       </section>
 
-      <footer className="flex flex-wrap justify-between gap-2 border-t border-(--hairline) pt-6 text-sm">
+      <Hatch />
+      <footer className="flex flex-wrap justify-between gap-2 text-sm">
         <span style={{ color: "var(--fg-faint)" }}>
           Want to see more code or collaborate? <a href="mailto:shivshukla00514@gmail.com">Say hello</a>.
         </span>

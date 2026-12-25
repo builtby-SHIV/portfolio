@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Sheet from "@/app/components/Sheet";
-import PageTools from "@/app/components/PageTools";
 import { PROJECTS } from "@/lib/projects";
 import { getAllBlogs } from "@/lib/blogs";
 
@@ -20,11 +19,10 @@ export default function NotFound() {
         <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
           <span aria-hidden="true">&larr;</span> Back to home
         </Link>
-        <PageTools />
       </div>
 
       <p className="eyebrow mb-3">404</p>
-      <h1 className="mb-3 text-3xl md:text-4xl tracking-tight">Page not found</h1>
+      <h1 className="mb-3 text-3xl tracking-tight">Page not found</h1>
       <p className="mb-12 text-pretty" style={{ color: "var(--fg-muted)" }}>
         There&apos;s nothing at this address. Here&apos;s what is on the site.
       </p>

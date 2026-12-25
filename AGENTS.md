@@ -8,21 +8,23 @@ and look at both themes (the sun/moon toggle sets `.dark` on `<html>`).
 ## Layout
 
 Every page is one framed column, `<Sheet>` (inner pages add `className="sheet-page"`), on the
-topo background. `--page` is the colour behind the sheet, `--bg` the sheet itself; both live in
-`globals.css`. On the landing page:
+page background. The sheet and page share one colour (`--bg`, `--page` in `globals.css`); dashed
+"stitching" (`--stitch`) marks the column, and the background fades out before it reaches it. The column's width is `--sheet`, 640px on every page. On the landing page:
 
-- `DriveBanner.tsx` is the header, in pixel art: a 911 on a long drive down a coast road, sunset in light and
-  moonlight with the lamps on in dark (colours: `--drive-*` in `globals.css`). `CRUISE` sets the speed; a click
-  accelerates. Gulls cross the bay, and a kraken surfaces now and then (`KRAKEN_*` sets when). The ground below the road is `--bg`, so the scene runs into the page. It stops off screen and
-  holds still for reduced motion.
-- `Music.tsx` is the site's song, audio only. The `<audio>` is in the root layout so it plays on across pages; the
-  header has its button and `PageTools.tsx` (top right of inner pages) a small one once it has been started. Title,
-  file and start time are in `lib/song.ts`; the header button shows only when that file exists in `public`.
-- `DitherFooter.tsx` is the footer: a dithered mountain range where the cursor moves the sun. It only
-  redraws while the sun is moving. This is the one place on the site that uses dither.
-- Page changes use React's `<ViewTransition>`: `Sheet.tsx` fades pages and `ProjectTitle.tsx` carries a project's
-  name from the lists into its page. Don't start page content at `opacity: 0`: it shows as a blank flash.
-- Projects sit in a ruled grid (`.cells` / `.cell`); an odd last project spans the full row.
+- `Background.tsx` is the background of every page, in the root layout: one canvas that runs an ode to Interstellar.
+  `space/scene.ts` has a few stars (bent by the black hole and the cursor; clicks leave stars, kept in localStorage) and
+  `space/black-hole.ts` draws the black hole, which runs off the right edge.
+  the same scene in a pale blue sky. Both skies are painted in `--page`, so scene and column are one surface; the content
+  stays black, white and blue. Compose for the margins beside the sheet; the middle is hidden. Phones and reduced
+  motion get a still frame.
+- `space/sound.ts` makes the scene's sounds in the browser (no files). Off until the dock's speaker is pressed
+  (`SoundToggle.tsx`).
+- `Dock.tsx` is the bar at the bottom of every page (root layout): Home, contact links from `lib/profile.ts` and the
+  site's only theme toggle. `Hatch.tsx` is the band of slanting lines that closes a section.
+- Page changes use React's `<ViewTransition>`: `Sheet.tsx` fades pages and `MovingTitle.tsx` carries a project's or
+  post's name from the lists into its page. Don't start page content at `opacity: 0`: it shows as a blank flash.
+- Text sizes: only the six in `@theme` in `globals.css` (`text-xs`, `-sm`, `-base`, `-xl`, `-2xl`, `-3xl`), each with one job.
+- Projects, Writing and the essays on the landing page are plain stacked lists (`.stack`): a name, and one fact on the right.
 
 ## Adding a project
 
@@ -37,7 +39,7 @@ Sitemap, share image (`opengraph-image.tsx`), structured data, metadata and the 
 files (`/llms.txt`, `/llms-full.txt`, the `.md` page twins and Markdown 404s — `lib/agent.ts`;
 the ARD manifest — `app/.well-known/ard.json`; WebMCP tools — `lib/webmcp.ts`) are generated from
 `PROJECTS` and `content/blogs` automatically — don't touch them. Landing-page copy (intro, links,
-toolkit, essays) lives in `lib/profile.ts` so the Markdown versions stay in sync with the page.
+essays) lives in `lib/profile.ts` so the Markdown versions stay in sync with the page.
 
 ### 1. Data entry
 
@@ -66,4 +68,4 @@ the lines and text fits in nodes. Then run type-check, lint and build.
 ## House rules
 
 - Don't add Claude/AI co-author trailers or attribution lines to commits.
-- Page background is `data-bg="topo"` on `<html>`; leave it unless asked.
+- Page background is `data-bg="scene"` on `<html>` (the space scene); leave it unless asked.

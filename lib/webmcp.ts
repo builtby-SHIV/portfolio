@@ -7,7 +7,7 @@ export function webMcpScript({ projects, posts }: { projects: string[]; posts: s
   const tools = `[
     {
       name: "get_profile",
-      description: "Get Shiv's profile as Markdown: intro, contact links, toolkit, projects and articles.",
+      description: "Get Shiv's profile as Markdown: intro, contact links, projects and articles.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
       execute: function () { return md("/index.md"); }
