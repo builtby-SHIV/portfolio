@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllBlogSlugs, getBlogBySlug } from "@/lib/blogs";
 import Sheet from "@/app/components/Sheet";
-import ThemeToggle from "@/app/components/ThemeToggle";
+import PageTools from "@/app/components/PageTools";
 import type { Metadata } from "next";
 import { absoluteUrl, pageMeta, personLd } from "@/lib/site";
 import JsonLd from "@/app/components/JsonLd";
@@ -98,7 +98,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             Writing
           </Link>
           <span className="ml-auto">
-            <ThemeToggle />
+            <PageTools />
           </span>
         </div>
 

@@ -15,8 +15,9 @@ topo background. `--page` is the colour behind the sheet, `--bg` the sheet itsel
   moonlight with the lamps on in dark (colours: `--drive-*` in `globals.css`). `CRUISE` sets the speed; a click
   accelerates. Gulls cross the bay, and a kraken surfaces now and then (`KRAKEN_*` sets when). The ground below the road is `--bg`, so the scene runs into the page. It stops off screen and
   holds still for reduced motion.
-- `Music.tsx` is the header's song, audio only. Title, file and start time are in `lib/song.ts`; the button shows
-  only when that file exists in `public`.
+- `Music.tsx` is the site's song, audio only. The `<audio>` is in the root layout so it plays on across pages; the
+  header has its button and `PageTools.tsx` (top right of inner pages) a small one once it has been started. Title,
+  file and start time are in `lib/song.ts`; the header button shows only when that file exists in `public`.
 - `DitherFooter.tsx` is the footer: a dithered mountain range where the cursor moves the sun. It only
   redraws while the sun is moving. This is the one place on the site that uses dither.
 - Page changes use React's `<ViewTransition>`: `Sheet.tsx` fades pages and `ProjectTitle.tsx` carries a project's

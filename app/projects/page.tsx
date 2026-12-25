@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import ProjectTitle from "@/app/components/ProjectTitle";
 import Sheet from "@/app/components/Sheet";
-import ThemeToggle from "@/app/components/ThemeToggle";
+import PageTools from "@/app/components/PageTools";
 import { PROJECTS } from "@/lib/projects";
 import { pageMeta } from "@/lib/site";
 
@@ -21,7 +21,7 @@ export default function ProjectsPage() {
           <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
             <span aria-hidden="true">&larr;</span> Back to home
           </Link>
-          <ThemeToggle />
+          <PageTools />
         </div>
         <h1 className="mb-3 text-3xl md:text-4xl tracking-tight">Projects</h1>
         <p style={{ color: "var(--fg-muted)" }}>Backend systems, real-time engines, and tools I&apos;ve built.</p>

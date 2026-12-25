@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getAllBlogs } from "@/lib/blogs";
 import Sheet from "@/app/components/Sheet";
-import ThemeToggle from "@/app/components/ThemeToggle";
+import PageTools from "@/app/components/PageTools";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
 
@@ -22,7 +22,7 @@ export default function BlogsPage() {
           <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
             <span aria-hidden="true">&larr;</span> Back to home
           </Link>
-          <ThemeToggle />
+          <PageTools />
         </div>
         <h1
           className="text-3xl md:text-4xl tracking-tight mb-3"

@@ -3,6 +3,7 @@ import { Newsreader, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import GoatCounter from "./components/GoatCounter";
+import { MusicAudio } from "./components/Music";
 import { GOATCOUNTER_CODE } from "@/lib/goatcounter";
 import { SITE } from "@/lib/site";
 import { PROJECTS } from "@/lib/projects";
@@ -112,6 +113,7 @@ export default function RootLayout({
           />
         )}
         {children}
+        <MusicAudio />
         {/* WebMCP: read-only tools for in-browser AI agents (see lib/webmcp.ts). */}
         <script
           id="webmcp-tools"

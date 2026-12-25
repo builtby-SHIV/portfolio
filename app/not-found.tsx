@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Sheet from "@/app/components/Sheet";
-import ThemeToggle from "@/app/components/ThemeToggle";
+import PageTools from "@/app/components/PageTools";
 import { PROJECTS } from "@/lib/projects";
 import { getAllBlogs } from "@/lib/blogs";
 
@@ -20,7 +20,7 @@ export default function NotFound() {
         <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
           <span aria-hidden="true">&larr;</span> Back to home
         </Link>
-        <ThemeToggle />
+        <PageTools />
       </div>
 
       <p className="eyebrow mb-3">404</p>

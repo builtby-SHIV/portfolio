@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import MusicButton from "./Music";
+import { MusicButton } from "./Music";
 
 /* The landing-page banner, in pixel art: a 911 on a long drive down a coast road, at sunset in
  * the light theme and by moonlight, lamps on, in the dark one. Gulls cross the bay, and now and

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Sheet from "@/app/components/Sheet";
-import ThemeToggle from "@/app/components/ThemeToggle";
+import PageTools from "@/app/components/PageTools";
 import ProjectTitle from "@/app/components/ProjectTitle";
 import ProjectDiagram from "@/app/components/ProjectDiagram";
 import { PROJECTS, getProject } from "@/lib/projects";
@@ -63,7 +63,7 @@ export default async function ProjectPage({ params }: PageProps) {
         <Link href="/projects" className="quiet eyebrow inline-flex items-center gap-1.5">
           <span aria-hidden="true">&larr;</span> All projects
         </Link>
-        <ThemeToggle />
+        <PageTools />
       </div>
 
       <header className="mb-10">
