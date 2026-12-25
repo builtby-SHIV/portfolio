@@ -12,8 +12,9 @@ page background. The sheet and page share one colour (`--bg`, `--page` in `globa
 "stitching" (`--stitch`) marks the column, and the background fades out before it reaches it. The column's width is `--sheet`, 640px on every page. On the landing page:
 
 - `Background.tsx` is the background of every page, in the root layout: one canvas that runs an ode to Interstellar.
-  `space/scene.ts` has a few stars (bent by the black hole and the cursor; clicks leave stars, kept in localStorage) and
+  `space/scene.ts` has a few stars (bent by the black hole; clicks leave stars, kept in localStorage) and
   `space/black-hole.ts` draws the black hole, which runs off the right edge.
+  `space/endurance.ts` is the ring ship turning below it;
   `space/galaxy.ts` paints the Milky Way; `space/fight.ts` flies the dogfight and `space/ships.ts` holds the ship sprites.
   the same scene in a pale blue sky. Both skies are painted in `--page`, so scene and column are one surface; the content
   stays black, white and blue. Compose for the margins beside the sheet; the middle is hidden. Phones and reduced

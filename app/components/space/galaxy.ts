@@ -17,12 +17,12 @@ const cloud = (x: number, y: number) => noise(x, y) * 0.55 + noise(x * 2.1 + 9, 
 /** How bright the galaxy is at a point, 0 to 1. */
 function lightAt(x: number, y: number, { w, h, left }: Layout) {
   const off = y / h - 0.84 + (x / w) * 0.78 + (cloud(x / 34, y / 34) - 0.5) * 0.12;
-  const core = Math.exp(-(((x - left * 0.42) / (left * 0.55 + 8)) ** 2));
-  const wide = 0.115 + core * 0.045;
+  const core = Math.exp(-(((x - left * 0.42) / (left * 0.72 + 8)) ** 2));
+  const wide = 0.15 + core * 0.065;
   const band = Math.exp(-((off / wide) ** 2)) * (0.5 + core * 0.5);
   // The rift: dust that splits the band lengthwise, in ragged clumps.
-  const rift = Math.exp(-(((off - 0.012) / 0.03) ** 2)) * clamp(cloud(x / 13 + 40, y / 13) * 2.6 - 0.75);
-  return clamp(band * (0.4 + cloud(x / 15, y / 15 + 20) * 0.95) - rift * 0.5);
+  const rift = Math.exp(-(((off - 0.012) / 0.04) ** 2)) * clamp(cloud(x / 17 + 40, y / 17) * 2.6 - 0.75);
+  return clamp(band * (0.4 + cloud(x / 19, y / 19 + 20) * 0.95) - rift * 0.5);
 }
 
 /** Paints the glow. `colors` runs from the faintest to the brightest. */

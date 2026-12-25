@@ -33,7 +33,6 @@ export default function Background() {
     let time = 3;
     let frame = 0;
     let last = 0;
-    let cursor: Point | null = null;
     let taps: Point[] = [];
 
     const isDark = () => root.classList.contains("dark");
@@ -66,7 +65,7 @@ export default function Background() {
       const lights: Light[] = [];
       const top: Frame["top"] = [];
       ctx.drawImage(still.canvas, 0, 0);
-      draw({ ctx, still, t: time, dt, dark: isDark(), cursor, taps, lights, top });
+      draw({ ctx, still, t: time, dt, dark: isDark(), taps, lights, top });
       screen.imageSmoothingEnabled = false;
       screen.drawImage(ctx.canvas, 0, 0, canvas.width, canvas.height);
       screen.drawImage(dust.canvas, 0, 0);
@@ -119,24 +118,16 @@ export default function Background() {
     };
     const onPage = (e: PointerEvent) => e.target === document.body || e.target === root;
     const at = (e: PointerEvent) => ({ x: e.clientX / scale, y: e.clientY / scale });
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== "touch") cursor = onPage(e) ? at(e) : null;
-    };
     const press = (e: PointerEvent) => {
       if (!onPage(e) || e.button !== 0 || !moving()) return;
       taps.push(at(e));
       soundTap(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
     };
-    const leave = () => {
-      cursor = null;
-    };
 
     const theme = new MutationObserver(redraw);
     theme.observe(root, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", start);
-    window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", press);
-    root.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     start();
@@ -145,9 +136,7 @@ export default function Background() {
       cancelAnimationFrame(frame);
       theme.disconnect();
       window.removeEventListener("resize", start);
-      window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", press);
-      root.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);
     };

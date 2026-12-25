@@ -13,8 +13,6 @@ export type Frame = {
   t: number;
   dt: number;
   dark: boolean;
-  /** Where the pointer is, while it is over the background. */
-  cursor: Point | null;
   /** Stars go here instead of on `ctx`: they are drawn on top at full sharpness, so they can be round. */
   lights: Light[];
   /** Drawn last, on the full-size canvas; `sharp` is how many of its pixels make one drawn pixel. */
