@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import Sheet from "@/app/components/Sheet";
 import ThemeToggle from "@/app/components/ThemeToggle";
+import ProjectTitle from "@/app/components/ProjectTitle";
 import ProjectDiagram from "@/app/components/ProjectDiagram";
 import { PROJECTS, getProject } from "@/lib/projects";
 import { SITE, absoluteUrl, pageMeta, personLd } from "@/lib/site";
@@ -26,8 +27,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
-
 export default async function ProjectPage({ params }: PageProps) {
   const project = getProject((await params).slug);
   if (!project) notFound();
@@ -37,7 +36,7 @@ export default async function ProjectPage({ params }: PageProps) {
   const next = PROJECTS[(index + 1) % PROJECTS.length];
 
   return (
-    <main className="mx-auto max-w-160 px-6 pt-10 md:pt-16 pb-20 md:pb-24">
+    <Sheet className="sheet-page">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -60,15 +59,17 @@ export default async function ProjectPage({ params }: PageProps) {
           ],
         }}
       />
-      <div className="rise mb-10 flex items-center justify-between" style={delay(0)}>
+      <div className="mb-10 flex items-center justify-between">
         <Link href="/projects" className="quiet eyebrow inline-flex items-center gap-1.5">
           <span aria-hidden="true">&larr;</span> All projects
         </Link>
         <ThemeToggle />
       </div>
 
-      <header className="rise mb-10" style={delay(60)}>
-        <h1 className="mb-3 text-4xl md:text-[44px] tracking-tight">{project.title}</h1>
+      <header className="mb-10">
+        <h1 className="mb-3 text-4xl md:text-[44px] tracking-tight">
+          <ProjectTitle slug={project.slug}>{project.title}</ProjectTitle>
+        </h1>
         <p className="mb-5 text-[17px] text-pretty" style={{ color: "var(--fg-muted)" }}>
           {project.blurb}
         </p>
@@ -91,19 +92,18 @@ export default async function ProjectPage({ params }: PageProps) {
         </div>
       </header>
 
-      <section className="rise mb-14" style={delay(120)}>
+      <section className="mb-14">
         <ProjectDiagram diagram={project.diagram} title={project.title} />
       </section>
 
-      <section className="rise mb-16" style={delay(160)}>
+      <section className="mb-16">
         <h2 className="eyebrow mb-3">Overview</h2>
         <p className="text-pretty">{project.description}</p>
       </section>
 
       <nav
         aria-label="More projects"
-        className="rise grid grid-cols-2 gap-4 border-t border-(--hairline) pt-6 text-sm"
-        style={delay(190)}
+        className="grid grid-cols-2 gap-4 border-t border-(--hairline) pt-6 text-sm"
       >
         <Link href={`/projects/${prev.slug}`} className="quiet flex flex-col gap-1">
           <span className="eyebrow">&larr; Previous</span>
@@ -114,6 +114,6 @@ export default async function ProjectPage({ params }: PageProps) {
           <span className="font-serif text-lg">{next.title}</span>
         </Link>
       </nav>
-    </main>
+    </Sheet>
   );
 }

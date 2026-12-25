@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import ScrollReveal from "@/app/components/ScrollReveal";
+import ProjectTitle from "@/app/components/ProjectTitle";
+import Sheet from "@/app/components/Sheet";
 import ThemeToggle from "@/app/components/ThemeToggle";
-import ProjectIllustration from "@/app/components/ProjectIllustration";
-import { ShippingScene } from "@/app/components/PortfolioArt";
 import { PROJECTS } from "@/lib/projects";
 import { pageMeta } from "@/lib/site";
 
@@ -16,33 +15,23 @@ export const metadata: Metadata = pageMeta({
 
 export default function ProjectsPage() {
   return (
-    <main className="mx-auto max-w-160 px-6 pt-10 md:pt-16 pb-20 md:pb-24">
-      <ScrollReveal className="mb-10">
+    <Sheet className="sheet-page">
+      <div className="mb-10">
         <div className="mb-8 flex items-center justify-between">
           <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
             <span aria-hidden="true">&larr;</span> Back to home
           </Link>
           <ThemeToggle />
         </div>
-        <div className="grid items-end gap-x-6 sm:grid-cols-[minmax(0,1fr)_170px]">
-          <div>
-            <h1 className="mb-3 text-3xl md:text-4xl tracking-tight">Projects</h1>
-            <p style={{ color: "var(--fg-muted)" }}>
-              Backend systems, real-time engines, and tools I&apos;ve built.
-            </p>
-          </div>
-          <div className="hidden sm:block">
-            <ShippingScene />
-          </div>
-        </div>
-      </ScrollReveal>
+        <h1 className="mb-3 text-3xl md:text-4xl tracking-tight">Projects</h1>
+        <p style={{ color: "var(--fg-muted)" }}>Backend systems, real-time engines, and tools I&apos;ve built.</p>
+      </div>
 
-      <ScrollReveal as="section" className="mb-16">
+      <section className="mb-16">
         {PROJECTS.map((p) => (
-          <div key={p.slug} className="row row-illo py-5 [--illo-size:48px] sm:[--illo-size:72px]">
-            <ProjectIllustration slug={p.slug} />
+          <div key={p.slug} className="row py-5">
             <Link href={`/projects/${p.slug}`} className="row-link font-serif text-xl font-medium">
-              {p.title}
+              <ProjectTitle slug={p.slug}>{p.title}</ProjectTitle>
             </Link>
             <a
               href={p.href}
@@ -63,19 +52,16 @@ export default function ProjectsPage() {
             </span>
           </div>
         ))}
-      </ScrollReveal>
+      </section>
 
-      <ScrollReveal
-        as="footer"
-        className="flex flex-wrap justify-between gap-2 border-t border-(--hairline) pt-6 text-sm"
-      >
+      <footer className="flex flex-wrap justify-between gap-2 border-t border-(--hairline) pt-6 text-sm">
         <span style={{ color: "var(--fg-faint)" }}>
           Want to see more code or collaborate? <a href="mailto:shivshukla00514@gmail.com">Say hello</a>.
         </span>
         <a href="https://github.com/builtby-SHIV" target="_blank" rel="noopener noreferrer" className="quiet">
           GitHub ↗
         </a>
-      </ScrollReveal>
-    </main>
+      </footer>
+    </Sheet>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import Sheet from "@/app/components/Sheet";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import { PROJECTS } from "@/lib/projects";
 import { getAllBlogs } from "@/lib/blogs";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   const posts = getAllBlogs();
   return (
-    <main className="mx-auto max-w-160 px-6 pt-10 md:pt-16 pb-20 md:pb-24">
+    <Sheet className="sheet-page">
       <div className="mb-10 flex items-center justify-between">
         <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
           <span aria-hidden="true">&larr;</span> Back to home
@@ -59,6 +60,6 @@ export default function NotFound() {
         AI agents: start at <a href="/llms.txt" className="quiet">/llms.txt</a> or{" "}
         <a href="/.well-known/ard.json" className="quiet">/.well-known/ard.json</a>.
       </p>
-    </main>
+    </Sheet>
   );
 }

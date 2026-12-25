@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { getAllBlogs } from "@/lib/blogs";
-import ScrollReveal from "@/app/components/ScrollReveal";
+import Sheet from "@/app/components/Sheet";
 import ThemeToggle from "@/app/components/ThemeToggle";
-import { NotebookScene } from "@/app/components/PortfolioArt";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
 
@@ -17,16 +16,14 @@ export default function BlogsPage() {
   const blogs = getAllBlogs();
 
   return (
-    <main className="mx-auto max-w-180 px-5 pt-8 md:pt-14 pb-16 md:pb-24">
-      <ScrollReveal className="mb-10">
+    <Sheet className="sheet-page">
+      <div className="mb-10">
         <div className="mb-8 flex items-center justify-between">
           <Link href="/" className="quiet eyebrow inline-flex items-center gap-1.5">
             <span aria-hidden="true">&larr;</span> Back to home
           </Link>
           <ThemeToggle />
         </div>
-        <div className="grid items-end gap-x-6 sm:grid-cols-[minmax(0,1fr)_200px]">
-          <div>
         <h1
           className="text-3xl md:text-4xl tracking-tight mb-3"
           style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
@@ -36,18 +33,13 @@ export default function BlogsPage() {
         <p className="text-base" style={{ color: "var(--fg-muted)" }}>
           Thoughts, technical deep dives, and lessons learned while building systems.
         </p>
-          </div>
-          <div className="hidden sm:block">
-            <NotebookScene />
-          </div>
-        </div>
-      </ScrollReveal>
+      </div>
 
       <hr className="mb-12 md:mb-14" />
 
       <div className="space-y-12">
         {blogs.map((blog) => (
-          <ScrollReveal key={blog.slug} as="article">
+          <article key={blog.slug}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
               <span
                 className="text-xs tabular-nums"
@@ -104,13 +96,13 @@ export default function BlogsPage() {
                 ))}
               </div>
             )}
-          </ScrollReveal>
+          </article>
         ))}
       </div>
 
       <hr className="my-14 md:my-16" />
 
-      <ScrollReveal className="text-center">
+      <div className="text-center">
         <p className="text-sm mb-4" style={{ color: "var(--fg-muted)" }}>
           Have feedback or thoughts on any post?
         </p>
@@ -126,7 +118,7 @@ export default function BlogsPage() {
             Medium
           </a>
         </nav>
-      </ScrollReveal>
-    </main>
+      </div>
+    </Sheet>
   );
 }

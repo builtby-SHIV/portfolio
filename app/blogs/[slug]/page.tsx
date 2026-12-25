@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllBlogSlugs, getBlogBySlug } from "@/lib/blogs";
-import ScrollReveal from "@/app/components/ScrollReveal";
+import Sheet from "@/app/components/Sheet";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import type { Metadata } from "next";
 import { absoluteUrl, pageMeta, personLd } from "@/lib/site";
@@ -50,7 +50,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   return (
-    <main className="mx-auto max-w-180 px-5 pt-8 md:pt-14 pb-16 md:pb-24">
+    <Sheet className="sheet-page">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -74,7 +74,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           ],
         }}
       />
-      <ScrollReveal className="mb-8">
+      <div className="mb-8">
         <div className="flex items-center gap-4 mb-8">
           <Link
             href="/"
@@ -163,7 +163,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </a>
           </div>
         )}
-      </ScrollReveal>
+      </div>
 
       <hr className="mb-10 md:mb-12" />
 
@@ -174,7 +174,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
       <hr className="my-14 md:my-16" />
 
-      <ScrollReveal className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
         <Link
           href="/blogs"
           className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider transition-colors"
@@ -200,7 +200,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           <span>·</span>
           <a href="mailto:shivshukla00514@gmail.com">Reply via Email</a>
         </div>
-      </ScrollReveal>
-    </main>
+      </div>
+    </Sheet>
   );
 }

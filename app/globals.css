@@ -11,7 +11,9 @@
 }
 
 :root {
-  --bg: #fbfbfa;
+  /* --page is the desk, --bg the sheet lying on it. */
+  --page: #f1f1ee;
+  --bg: #fcfcfb;
   --fg: #1c1c1c;
   --fg-muted: #555555;
   --fg-faint: #6b6b6b;
@@ -40,7 +42,8 @@
 }
 
 .dark {
-  --bg: #131313;
+  --page: #0c0c0c;
+  --bg: #141414;
   --fg: #e6e6e6;
   --fg-muted: #a8a8a8;
   --fg-faint: #8c8c8c;
@@ -71,7 +74,7 @@ html {
 }
 
 body {
-  background-color: var(--bg);
+  background-color: var(--page);
   color: var(--fg);
   font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
@@ -432,61 +435,9 @@ a.row-link:focus-visible {
   filter: none;
 }
 
-/* ── Page entrance: one staggered rise on load ── */
-.rise {
-  opacity: 0;
-  animation: rise 560ms var(--ease-out) forwards;
-  animation-delay: var(--delay, 0ms);
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* ── Scroll reveal (inner pages) ── */
-.reveal {
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity 400ms var(--ease-out),
-    transform 400ms var(--ease-out);
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .rise {
-    animation-name: fade;
-    animation-duration: 200ms;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
   .row:active,
   .press:active {
@@ -641,303 +592,340 @@ a.row-link:focus-visible {
   }
 }
 
-/* ── Project spot illustrations ── */
-.illo {
+/* ── The sheet: every page is one framed column on the topo background ── */
+.sheet {
+  --pad: 22px;
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+.sheet-pad {
+  padding-inline: var(--pad);
+}
+
+.sheet-page {
+  padding: 20px var(--pad) 56px;
+}
+
+.sheet section,
+.sheet footer {
+  scroll-margin-top: 24px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 32px 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.sheet-foot {
+  padding-block: 32px;
+  border-top: 1px solid var(--hairline);
+}
+
+@media (min-width: 800px) {
+  .sheet {
+    --pad: 40px;
+    margin-block: 56px 72px;
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    overflow: clip;
+  }
+  .sheet-page {
+    padding-block: 28px 64px;
+  }
+}
+
+/* ── Banner: the long drive, in pixel art (DriveBanner.tsx). Sunset in light, moonlight in dark.
+ * The car and kraken colours must stay #rrggbb. ── */
+.banner {
+  --drive-sky-1: #3a2d6b;
+  --drive-sky-2: #6b3f8f;
+  --drive-sky-3: #b84f8d;
+  --drive-sky-4: #f07a6a;
+  --drive-sky-5: #ffb36b;
+  --drive-sun: #ffe6a3;
+  --drive-cloud: #f79a86;
+  --drive-far: #7a4494;
+  --drive-mid: #45337a;
+  --drive-sea: #2f5fa8;
+  --drive-wave: #4f93cf;
+  --drive-glint: #ffb36b;
+  --drive-hill: #28407c;
+  --drive-trunk: #1b1838;
+  --drive-leaf: #24573f;
+  --drive-leaf-light: #3f8a58;
+  --drive-road: #4a4a68;
+  --drive-edge: #8d95b8;
+  --drive-dash: #ffe6a3;
+  --drive-body: #e23b2e;
+  --drive-body-low: #a3202c;
+  --drive-shine: #ff8a5c;
+  --drive-glass: #2c3a5e;
+  --drive-trim: #1b1838;
+  --drive-rim: #e8ecf4;
+  --drive-lamp: #ffe6a3;
+  --drive-tail: #ff5a48;
+  --drive-kraken: #9a5bd0;
+  --drive-kraken-low: #7440a8;
+  --drive-sucker: #f2a0c8;
+  --drive-bird: #fff3dc;
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.dark .banner {
+  --drive-sky-1: #080b1c;
+  --drive-sky-2: #0d1330;
+  --drive-sky-3: #141d47;
+  --drive-sky-4: #1c2759;
+  --drive-sky-5: #28356f;
+  --drive-sun: #eef1ff;
+  --drive-cloud: #46569c;
+  --drive-far: #1a2450;
+  --drive-mid: #101737;
+  --drive-sea: #0e1d42;
+  --drive-wave: #26407e;
+  --drive-glint: #9fb2f0;
+  --drive-hill: #0a1230;
+  --drive-trunk: #04060e;
+  --drive-leaf: #12301f;
+  --drive-leaf-light: #1f4d38;
+  --drive-road: #20243a;
+  --drive-edge: #56619a;
+  --drive-dash: #c9b87a;
+  --drive-body: #e5452f;
+  --drive-body-low: #9c2230;
+  --drive-shine: #ff8a5c;
+  --drive-glass: #24305c;
+  --drive-trim: #07091a;
+  --drive-rim: #b9c4ea;
+  --drive-lamp: #ffe9a8;
+  --drive-tail: #9c2230;
+  --drive-kraken: #7a50c4;
+  --drive-kraken-low: #56359a;
+  --drive-sucker: #c39aec;
+  --drive-bird: #aab6e6;
+}
+
+@media (min-width: 560px) {
+  .banner {
+    height: 236px;
+  }
+}
+
+.banner-canvas {
   display: block;
-  width: var(--illo-size, 56px);
-  height: var(--illo-size, 56px);
-  padding: 4px;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: var(--hover);
-  transition: border-color 150ms ease;
+  image-rendering: pixelated;
 }
 
-.illo svg * {
-  fill: none;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* ── The header's song (Music.tsx) ── */
+.music-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  color: var(--fg);
+  font-size: 13px;
+  cursor: pointer;
 }
 
-.illo .illo-line {
-  stroke: var(--fg-muted);
+.banner .music-button:hover {
+  background: var(--bg);
 }
 
-.illo .illo-faint {
-  stroke: var(--hairline-strong);
+.music-button::before {
+  content: "";
+  position: absolute;
+  inset: -4px; /* 44px touch target */
 }
 
-.illo .illo-accent {
-  stroke: var(--accent);
+/* ── Footer scene: the cursor is the sun (DitherFooter.tsx) ── */
+.dither-footer {
+  display: block;
+  width: 100%;
+  height: 168px;
+  image-rendering: pixelated;
+  touch-action: pan-y;
 }
 
-.illo .illo-dash {
-  stroke-dasharray: 2.5 3;
+/* ── Email button: write or copy ── */
+.email-button {
+  display: inline-flex;
+  border-radius: 10px;
+  background: var(--fg);
+  color: var(--bg);
 }
 
-.illo .illo-bg {
-  fill: var(--bg);
+.email-button a,
+.email-button button {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 150ms ease;
 }
 
-.illo .illo-soft {
-  fill: var(--accent-soft);
+.email-button a {
+  padding: 0 14px 0 16px;
+  font-weight: 500;
+  text-decoration: none;
 }
 
-.illo .illo-fill {
-  fill: var(--accent);
+.email-button button {
+  position: relative;
+  width: 42px;
+  padding: 0;
 }
 
-/* A list row that leads with an illustration. */
-.row-illo {
-  grid-template-columns: var(--illo-size, 56px) minmax(0, 1fr) auto;
+.email-button button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 18px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.25;
 }
 
-.row-illo > .illo {
-  grid-row: span 2;
-  align-self: start;
-  margin-right: -6px;
+.icon-copy,
+.icon-check {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--ease-out);
 }
 
-/* Narrow screens: illustration, title and link share a line; the blurb gets full width. */
-@media (max-width: 639px) {
-  .row-illo > .illo,
-  .row-illo > .row-side {
-    grid-row: auto;
-    align-self: center;
-  }
-  .row-illo > .row-link {
-    align-self: center;
-  }
-  .row-illo > :last-child {
-    grid-column: 1 / -1;
-    margin-top: 8px;
-  }
+.icon-check,
+[data-copied="true"] .icon-copy {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+[data-copied="true"] .icon-check {
+  opacity: 1;
+  transform: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .row:hover .illo {
-    border-color: var(--hairline-strong);
+  .email-button a:hover,
+  .email-button button:hover {
+    opacity: 0.75;
   }
 }
 
-/* ── Project cards (landing page) ── */
-.card {
+/* ── Project cells (landing page): a ruled grid that runs edge to edge ── */
+.cells {
+  display: grid;
+  border-top: 1px solid var(--hairline);
+}
+
+.cell {
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  overflow: hidden;
-  transition:
-    border-color 150ms ease,
-    transform 160ms var(--ease-out);
+  gap: 6px;
+  padding: 22px var(--pad) 22px;
+  transition: background-color 150ms ease;
 }
 
-.card:active:not(:has(.row-side:active)) {
-  transform: scale(0.99);
+.cell + .cell {
+  border-top: 1px solid var(--hairline);
 }
 
-.card:has(.row-link:focus-visible) {
+.cell:has(.row-link:focus-visible) {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-.card-art {
-  padding: 14px 18px 2px;
-  background: var(--hover);
-  border-bottom: 1px solid var(--hairline);
+.cell .row-side {
+  align-self: center;
 }
 
-.card-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px 16px;
-}
-
-.card .row-side {
-  margin: 0 -8px -10px;
-  align-self: flex-start;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    border-color: var(--hairline-strong);
+@media (min-width: 620px) {
+  .cells {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cell:nth-child(2) {
+    border-top: 0;
+  }
+  .cell:nth-child(even) {
+    border-left: 1px solid var(--hairline);
+  }
+  /* An odd project out takes the whole row. */
+  .cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
-/* ── Isometric project scenes ── */
-.scene {
-  --ink: #23201c;
-  --p-t: #fbf8f1;
-  --p-l: #ebe4d6;
-  --p-r: #d6cdbc;
-  --s-t: #e6e1d6;
-  --s-l: #cec6b6;
-  --s-r: #b4ab9a;
-  --w-t: #ecd6ae;
-  --w-l: #d6ba8a;
-  --w-r: #bc9c6c;
-  --d-t: #5d5a55;
-  --d-l: #46433f;
-  --d-r: #343230;
-  --a-t: color-mix(in oklch, var(--accent) 45%, white);
-  --a-l: color-mix(in oklch, var(--accent) 75%, white);
-  --a-r: var(--accent);
-  --water: color-mix(in oklch, var(--accent) 16%, var(--bg));
-
-  display: block;
-
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  padding: 12px;
-  background: var(--hover);
-}
-
-.dark .scene {
-  --ink: #0e0d0c;
-  --p-t: #dcd6cb;
-  --p-l: #c2bbad;
-  --p-r: #a69e90;
-  --s-t: #57534c;
-  --s-l: #45423c;
-  --s-r: #36332f;
-  --w-t: #c9b38c;
-  --w-l: #ad966f;
-  --w-r: #8f7a57;
-  --a-t: color-mix(in oklch, var(--accent) 70%, white);
-  --a-l: var(--accent);
-  --a-r: color-mix(in oklch, var(--accent) 70%, black);
-  --water: color-mix(in oklch, var(--accent) 22%, var(--bg));
-}
-
-.scene svg * {
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.scene .face * {
-  vector-effect: non-scaling-stroke;
-}
-
-.scene .p-t { fill: var(--p-t); }
-.scene .p-l { fill: var(--p-l); }
-.scene .p-r { fill: var(--p-r); }
-.scene .s-t { fill: var(--s-t); }
-.scene .s-l { fill: var(--s-l); }
-.scene .s-r { fill: var(--s-r); }
-.scene .w-t { fill: var(--w-t); }
-.scene .w-l { fill: var(--w-l); }
-.scene .w-r { fill: var(--w-r); }
-.scene .d-t { fill: var(--d-t); }
-.scene .d-l { fill: var(--d-l); }
-.scene .d-r { fill: var(--d-r); }
-.scene .a-t { fill: var(--a-t); }
-.scene .a-l { fill: var(--a-l); }
-.scene .a-r { fill: var(--a-r); }
-
-.scene .ink,
-.scene .hair,
-.scene .beat,
-.scene .wave,
-.scene .stroke,
-.scene .ink-thick { fill: none; }
-.scene .hair { stroke-width: 1.25; opacity: 0.45; }
-.scene .ink-thick { stroke-width: 3; }
-.scene .ink-fill { fill: var(--ink); stroke: none; }
-.scene .beat { stroke: var(--a-r); stroke-width: 2.5; }
-.scene .wave { stroke: var(--a-r); opacity: 0.6; }
-.scene .stroke { stroke: var(--a-r); stroke-width: 3.5; }
-.scene .water { fill: var(--water); stroke-width: 1.5; }
-.scene .shadow { fill: var(--ink); stroke: none; opacity: 0.1; }
-.scene .screen { fill: #fffdf8; }
-.scene .key { fill: var(--d-r); stroke-width: 1; }
-.scene .led { fill: var(--a-r); stroke-width: 1; }
-.scene .lit { fill: #ffd76a; stroke-width: 1; }
-.scene .unlit { fill: var(--a-r); stroke-width: 1; }
-.scene .rec { fill: #e5484d; stroke: none; }
-
-.scene .steam { fill: none; stroke: var(--fg-faint); stroke-width: 1.5; opacity: 0.6; }
-.scene .coffee { fill: #6b4a33; stroke-width: 1.5; }
-.scene .on-accent { fill: var(--p-t); }
-
-.scene-bare {
-  display: block;
-  border: 0;
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-
-.scene text {
-  stroke: none;
-  fill: var(--ink);
-  font-family: var(--font-jetbrains), monospace;
-  font-weight: 700;
-}
-.scene .t-sm { font-size: 11px; }
-.scene .t-xs { font-size: 8px; }
-.scene .ok { fill: #2f8a55; }
-
-/* Gentle, looping motion; all of it stops for reduced motion. */
-.s-bob { animation: s-bob 3.2s ease-in-out infinite alternate; }
-.s-float { animation: s-bob 2.6s ease-in-out var(--d, 0ms) infinite alternate; }
-.s-flag { transform-box: fill-box; transform-origin: 0 50%; animation: s-flag 1.4s ease-in-out infinite alternate; }
-.s-dash { stroke-dasharray: 4 6; animation: s-dash 900ms linear infinite; }
-.s-blink { animation: s-blink 1.6s steps(1) var(--d, 0ms) infinite; }
-.s-blink-soft { animation: s-blink-soft 2.4s ease-in-out infinite; }
-.s-spin { transform-box: fill-box; transform-origin: center; animation: s-spin 9s linear infinite; }
-.s-pulse { animation: s-pulse 1.5s ease-out var(--d, 0ms) infinite; }
-.s-wave { animation: s-wave 2.4s ease-in-out var(--d, 0ms) infinite alternate; }
-.s-play { animation: s-play 6s linear infinite; }
-.s-draw { stroke-dasharray: 90; animation: s-draw 4.5s var(--ease-in-out) infinite; }
-
-.s-steam { animation: s-steam 2.8s ease-out var(--d, 0ms) infinite; }
-.s-lower { animation: s-lower 3.6s var(--ease-in-out) infinite alternate; }
-.s-flame { transform-box: fill-box; transform-origin: 50% 0; animation: s-flame 180ms ease-in-out infinite alternate; }
-.s-puff { transform-box: fill-box; transform-origin: center; animation: s-puff 1.8s ease-out var(--d, 0ms) infinite; }
-
-@keyframes s-steam {
-  0% { opacity: 0; transform: translateY(4px); }
-  40% { opacity: 0.6; }
-  100% { opacity: 0; transform: translateY(-8px); }
-}
-@keyframes s-lower { from { transform: translateY(-14px); } to { transform: translateY(0); } }
-@keyframes s-flame { to { transform: scaleY(0.75); } }
-@keyframes s-puff {
-  0% { opacity: 0.9; transform: scale(0.5); }
-  100% { opacity: 0; transform: scale(1.5) translateY(6px); }
-}
-@keyframes s-bob { to { transform: translateY(-4px); } }
-@keyframes s-flag { from { transform: skewY(-5deg) scaleX(0.94); } to { transform: skewY(4deg); } }
-@keyframes s-dash { to { stroke-dashoffset: -20; } }
-@keyframes s-blink { 50% { opacity: 0.25; } }
-@keyframes s-blink-soft { 50% { opacity: 0.55; } }
-@keyframes s-spin { to { transform: rotate(360deg); } }
-@keyframes s-pulse { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes s-wave { to { transform: translateX(6px); } }
-@keyframes s-play { to { transform: translateX(112px); } }
-@keyframes s-draw {
-  0% { stroke-dashoffset: 90; opacity: 1; }
-  55%, 85% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scene * {
-    animation: none !important;
+@media (hover: hover) and (pointer: fine) {
+  .cell:hover {
+    background: var(--hover);
   }
 }
 
 /* ── Theme switch: short cross-fade of the whole page ── */
+::view-transition {
+  pointer-events: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 300ms;
   animation-timing-function: ease;
+}
+
+/* ── Page changes (Sheet.tsx) ──
+ * The new sheet fades in on top; the old one stays solid until it is covered. */
+::view-transition-new(.sheet-swap) {
+  animation: fade-in 260ms ease both;
+}
+
+::view-transition-old(.sheet-swap) {
+  animation: fade-in 120ms ease 220ms reverse both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A project's title travels from the list to its page and back (ProjectTitle.tsx). */
+::view-transition-group(.morph) {
+  z-index: 1; /* above the incoming sheet */
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* Scale by height, so letters keep their shape between the two sizes. */
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  width: auto;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.morph) {
+    animation-duration: 0s;
+  }
 }
 
 /* ── Blog Post Prose Typography ── */
@@ -1061,22 +1049,10 @@ a.row-link:focus-visible {
   color: var(--accent-hover);
 }
 
-/* ── Opaque surfaces (after their own rules, so these win) ── */
-/* Surfaces sit on the page colour so the background never shows through them. */
-.diagram,
-.card,
-.illo,
-.scene:not(.scene-bare) {
+/* ── Opaque surface: the topo background must not show through a diagram ── */
+.diagram {
   background-color: var(--bg);
   background-image: linear-gradient(var(--hover), var(--hover));
-}
-
-.card-art {
-  background: var(--hover);
-}
-
-.card {
-  background-image: none;
 }
 
 /* ── Profile picture ── */
@@ -1092,6 +1068,23 @@ a.row-link:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Overlaps the banner; the ring is the sheet showing through. */
+.pfp-overlap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin-top: -32px;
+  box-shadow: 0 0 0 5px var(--bg);
+}
+
+@media (min-width: 560px) {
+  .pfp-overlap {
+    width: 104px;
+    height: 104px;
+    margin-top: -48px;
+  }
 }
 
 /* ── Inline language logos in body text ── */

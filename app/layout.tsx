@@ -62,8 +62,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
-    { media: "(prefers-color-scheme: dark)", color: "#131313" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f1ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0c" },
   ],
   colorScheme: "light dark",
 };
@@ -78,6 +78,7 @@ export default function RootLayout({
       lang="en"
       className={`${newsreader.variable} ${hanken.variable} ${jetbrains.variable}`}
       data-bg="topo"
+      data-scroll-behavior="smooth" // lets Next jump to the top on navigation instead of scrolling there
       suppressHydrationWarning
     >
       <head>
