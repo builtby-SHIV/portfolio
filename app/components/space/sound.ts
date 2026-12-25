@@ -1,11 +1,12 @@
-/* The sound of space, made in the browser: no audio files. A church-like organ plays slow chords that
- * swell and fall over a deep hum, with a clock ticking far away and now and then a radio blip. It is
- * an original piece in the spirit of the film, not its score. Every click plays an organ note. Off
- * until the visitor turns it on in the dock, and silent while the tab is hidden. */
+/* The background's sound. It plays the track in MUSIC, on repeat. If that file cannot be played, an
+ * original piece made in the browser takes its place: a church-like organ over a deep hum, with a clock
+ * ticking far away. Every click on the sky is a drop of water. Off until the visitor turns it on in the
+ * dock, and silent while the tab is hidden. */
+
+const MUSIC = "/audio/interstellar.mp3";
+const MUSIC_VOLUME = 0.6;
 
 const VOLUME = 0.95;
-// A pentatonic scale: any two notes sound fine together.
-const NOTES = [146.8, 174.6, 196, 220, 261.6, 293.7, 349.2, 392, 440, 523.3];
 // D minor, B flat, G minor, A: bass note first.
 const CHORDS = [[73.4, 146.8, 220, 349.2, 440], [58.3, 146.8, 233.1, 349.2, 466.2], [98, 146.8, 233.1, 293.7, 392], [55, 164.8, 220, 329.6, 440]];
 const PIPES = [[1, 1], [2, 0.5], [3, 0.24], [4, 0.2], [6, 0.08], [8, 0.05]]; // organ stops: pitch, loudness
@@ -135,7 +136,21 @@ class Kit {
   }
 }
 
-/** Hum, organ, clock and radio. Returns what a click plays, given its place on the screen (0–1). */
+/** What a click plays, given its place on the screen (0–1): a drop falling into still water. */
+function waterDrop(k: Kit) {
+  // A drop's sound is a bubble closing: a pure tone whose pitch shoots up as it dies.
+  const drop = (freq: number, level: number, seconds: number) => k.note(freq, level, seconds, { to: freq * 2.3, attack: 0.004 });
+  return (x: number, y: number) => {
+    // Higher towards the right, deeper towards the bottom, and never quite the same twice.
+    const freq = (330 + x * 260) * (1.25 - y * 0.5) * between(0.94, 1.06);
+    k.note(freq * 0.5, 0.12, 0.22, { to: freq * 0.36, attack: 0.003 }); // the plunk under it
+    drop(freq, 0.26, 0.17);
+    window.setTimeout(() => drop(freq * 1.45, 0.1, 0.13), between(95, 130));
+    window.setTimeout(() => drop(freq * 1.9, 0.05, 0.11), between(210, 270));
+  };
+}
+
+/** The stand-in piece: hum, organ, clock and radio. */
 function spaceBed(k: Kit) {
   const organ = (freq: number, level: number, seconds: number, attack: number) => {
     for (const [pitch, share] of PIPES) k.note(freq * pitch, level * share, seconds, { attack, cut: 3200 });
@@ -161,18 +176,14 @@ function spaceBed(k: Kit) {
   k.every(6, 6, play);
   k.every(1.25, 1.25, () => k.note(1750, 0.011, 0.05, { attack: 0.002 }));
   k.every(17, 34, () => [0, 190].forEach((ms) => window.setTimeout(() => k.note(1180, 0.006, 0.13, { attack: 0.01 }), ms)));
-
-  return (x: number, y: number) => {
-    // Left to right runs up the scale, so clicking about makes a tune. Lower down is deeper.
-    const note = NOTES[Math.min(NOTES.length - 1, Math.floor(x * NOTES.length))];
-    organ(y > 0.6 ? note : note * 2, 0.05, 3.8, 0.05);
-  };
 }
 
 let engine: { ctx: AudioContext; master: GainNode; room: ConvolverNode; hiss: AudioBuffer } | null = null;
 let on = false;
 let kit: Kit | null = null;
-let playTap: ReturnType<typeof spaceBed> | null = null;
+let playTap: ReturnType<typeof waterDrop> | null = null;
+let music: HTMLAudioElement | null = null;
+let noMusic = false; // the file could not be played
 const listeners = new Set<() => void>();
 
 function makeEngine() {
@@ -217,19 +228,41 @@ function makeEngine() {
   return { ctx, master, room, hiss };
 }
 
+function playMusic() {
+  if (!music) {
+    music = new Audio(MUSIC);
+    music.loop = true;
+    music.volume = MUSIC_VOLUME;
+    music.addEventListener("error", () => {
+      noMusic = true;
+      sync();
+    });
+  }
+  // A missing file is dealt with above; a pause that beats the start is no problem.
+  music.play().catch(() => {});
+}
+
 function sync() {
   kit?.stop();
   kit = null;
   playTap = null;
+  music?.pause();
   if (!on || !engine) return;
   kit = new Kit(engine.ctx, engine.hiss, engine.room, engine.master);
-  playTap = spaceBed(kit);
+  playTap = waterDrop(kit);
+  if (noMusic) spaceBed(kit);
+  else playMusic();
 }
 
 const wake = () => {
   if (!engine) return;
-  if (on && !document.hidden) void engine.ctx.resume();
-  else if (document.hidden) void engine.ctx.suspend();
+  if (document.hidden) {
+    void engine.ctx.suspend();
+    music?.pause();
+  } else if (on) {
+    void engine.ctx.resume();
+    if (music && !noMusic) playMusic();
+  }
 };
 
 export const soundIsOn = () => on;

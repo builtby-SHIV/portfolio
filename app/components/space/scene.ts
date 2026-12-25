@@ -1,18 +1,20 @@
 import { drawBlackHole } from "./black-hole";
-import { clamp, dither, hash, rect, wrap, type Ctx, type Frame, type Layout, type Point } from "./draw";
+import { makeFight } from "./fight";
+import { drawGalaxy, galaxyStars } from "./galaxy";
+import { clamp, dither, hash, rect, wrap, type Ctx, type Frame, type Layout, type Light, type Point } from "./draw";
 
 /* An ode to Interstellar, made to be fiddled with: a black hole that bends the starlight around it,
- * partly out of view, and a few stars. Dark is black space; light is the same scene in a pale blue
+ * partly out of view, the Milky Way, and a dogfight in the margins. Dark is black space; light is the same scene in a pale blue
  * sky. The cursor is a small lens for the stars. A click leaves a star (remembered between
- * visits) and sends a ripple through the starlight. */
+ * visits) and sends a ripple through the starlight; a click on a fighter blows it up. */
 
 const DARK = {
-  sky: "#0a0a0a", haze: ["#0d1017", "#111827"], star: ["#414753", "#8a96aa", "#ffffff"], own: "#8fc2ff", ripple: "#5b8fd6",
+  sky: "#0a0a0a", galaxy: ["#0e121b", "#151c2d", "#212a43", "#373b59", "#5f566c", "#94796f", "#c9a98c"], dust: ["#ffffff", "#cfdcf5", "#ffe2bd", "#9fb6e0"], star: ["#414753", "#8a96aa", "#ffffff"], own: "#8fc2ff", ripple: "#5b8fd6",
   glow: ["#2b1709", "#6e3c17", "#bd742f", "#f0b462", "#ffe3b0", "#fffaf0"],
   over: ["#2b1709", "#6e3c17", "#bd742f", "#f0b462", "#ffe3b0", "#fffaf0"], shadow: "#000000",
 };
 const LIGHT: typeof DARK = {
-  sky: "#dbe7f5", haze: ["#d3e1f3", "#cadbf0"], star: ["#b2c9e8", "#6d9cda", "#2563b8"], own: "#6d9cda", ripple: "#7fa9e0",
+  sky: "#dbe7f5", galaxy: ["#d0def2", "#c3d4ee", "#b3c7ea", "#a5b8e4", "#a3addf", "#b0a8da", "#c9b0d6"], dust: ["#ffffff", "#ffffff", "#5b83c9", "#fff3df"], star: ["#b2c9e8", "#6d9cda", "#2563b8"], own: "#6d9cda", ripple: "#7fa9e0",
   glow: ["#fdf0d6", "#fbdca3", "#f8c067", "#f2a03a", "#e98422"],
   over: ["#4a2c1a", "#9c5520", "#e07f24", "#f7a83c", "#ffcb6b"], shadow: "#141a26",
 };
@@ -33,17 +35,17 @@ const holeOf = ({ w, h, right }: Layout) => ({
   x: Math.round(w - (w - right) * 0.13), y: Math.round(h * 0.42), r: Math.round(clamp((w - right) * 0.34, 14, 54)),
 });
 
-/** The still parts: the sky, and a faint blue river of dust from corner to corner. */
-export function drawBackdrop(ctx: Ctx, { w, h }: Layout, dark: boolean) {
+/** The still parts: the sky and the glow of the Milky Way. */
+export function drawBackdrop(ctx: Ctx, layout: Layout, dark: boolean) {
   const c = dark ? DARK : LIGHT;
-  rect(ctx, c.sky, 0, 0, w, h);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const along = y / h - 0.95 + (x / w) * 0.85 + Math.sin(x * 0.045) * 0.05 + Math.sin(y * 0.07 + x * 0.02) * 0.05;
-      const thick = 1 - Math.abs(along) / 0.26;
-      if (thick > dither(x, y)) rect(ctx, c.haze[thick > 0.45 + dither(x + 2, y + 1) * 0.6 ? 1 : 0], x, y);
-    }
-  }
+  rect(ctx, c.sky, 0, 0, layout.w, layout.h);
+  drawGalaxy(ctx, layout, c.galaxy);
+}
+
+/** The tiny stars of the Milky Way, which stay put. None shine through the black hole. */
+export function stillStars(layout: Layout, dark: boolean): Light[] {
+  const hole = holeOf(layout);
+  return galaxyStars(layout, (dark ? DARK : LIGHT).dust).filter((s) => Math.hypot(s.x - hole.x, s.y - hole.y) > hole.r * 1.9);
 }
 
 /** The moving parts. Returns what draws one frame of them over the backdrop. */
@@ -55,6 +57,7 @@ export function makeSpace(layout: Layout) {
     x: hash(i * 2.1) * w, y: hash(i * 3.7 + 9) * h, size: hash(i * 5.9), shine: hash(i * 11.3 + 2), phase: hash(i * 7.3) * 6.28,
   }));
   const own = loadStars();
+  const fight = makeFight(layout);
   let ripples: (Point & { age: number })[] = [];
   let comet: (Point & { age: number }) | null = null;
   let untilComet = 4;
@@ -119,7 +122,8 @@ export function makeSpace(layout: Layout) {
   };
 
   return (frame: Frame) => {
-    const { ctx, t, dt, dark, taps } = frame;
+    const { ctx, t, dt, dark } = frame;
+    const taps = fight.step(dt, frame.taps);
     const c = dark ? DARK : LIGHT;
 
     for (const tap of taps) {
@@ -147,5 +151,6 @@ export function makeSpace(layout: Layout) {
     }
 
     drawBlackHole(ctx, hole.x, hole.y, hole.r, t, c.glow, c.over, c.shadow);
+    frame.top.push((screen, sharp) => fight.draw(screen, sharp, dark));
   };
 }

@@ -14,11 +14,12 @@ page background. The sheet and page share one colour (`--bg`, `--page` in `globa
 - `Background.tsx` is the background of every page, in the root layout: one canvas that runs an ode to Interstellar.
   `space/scene.ts` has a few stars (bent by the black hole and the cursor; clicks leave stars, kept in localStorage) and
   `space/black-hole.ts` draws the black hole, which runs off the right edge.
+  `space/galaxy.ts` paints the Milky Way; `space/fight.ts` flies the dogfight and `space/ships.ts` holds the ship sprites.
   the same scene in a pale blue sky. Both skies are painted in `--page`, so scene and column are one surface; the content
   stays black, white and blue. Compose for the margins beside the sheet; the middle is hidden. Phones and reduced
   motion get a still frame.
-- `space/sound.ts` makes the scene's sounds in the browser (no files). Off until the dock's speaker is pressed
-  (`SoundToggle.tsx`).
+- `space/sound.ts` plays `public/audio/interstellar.mp3`; if the file cannot be played it makes its own music in the
+  browser. Off until the dock's speaker is pressed (`SoundToggle.tsx`).
 - `Dock.tsx` is the bar at the bottom of every page (root layout): Home, contact links from `lib/profile.ts` and the
   site's only theme toggle. `Hatch.tsx` is the band of slanting lines that closes a section.
 - Page changes use React's `<ViewTransition>`: `Sheet.tsx` fades pages and `MovingTitle.tsx` carries a project's or

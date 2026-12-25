@@ -17,6 +17,8 @@ export type Frame = {
   cursor: Point | null;
   /** Stars go here instead of on `ctx`: they are drawn on top at full sharpness, so they can be round. */
   lights: Light[];
+  /** Drawn last, on the full-size canvas; `sharp` is how many of its pixels make one drawn pixel. */
+  top: ((screen: Ctx, sharp: number) => void)[];
   /** Clicks on the background since the last frame. */
   taps: Point[];
 };

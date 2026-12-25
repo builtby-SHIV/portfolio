@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Frame, Layout, Light, Point } from "./space/draw";
-import { drawBackdrop, makeSpace } from "./space/scene";
+import type { Ctx, Frame, Layout, Light, Point } from "./space/draw";
+import { drawBackdrop, makeSpace, stillStars } from "./space/scene";
 import { soundTap } from "./space/sound";
 
 /* The page background: one canvas behind every page that runs the space scene (./space). It draws
- * small and scales up, then adds the stars at full sharpness. Phones, where the sheet fills the screen, and reduced motion get one still
+ * small and scales up, then adds the stars and ships at full sharpness. Phones, where the sheet fills the screen, and reduced motion get one still
  * frame. */
 
 const PIXEL = 4; // css px per drawn pixel; grows on very large screens
@@ -22,7 +22,8 @@ export default function Background() {
     const screen = canvas?.getContext("2d");
     const ctx = document.createElement("canvas").getContext("2d");
     const still = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    if (!canvas || !screen || !ctx || !still) return;
+    const dust = document.createElement("canvas").getContext("2d");
+    if (!canvas || !screen || !ctx || !still || !dust) return;
 
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -37,7 +38,7 @@ export default function Background() {
 
     const isDark = () => root.classList.contains("dark");
     let sharp = 1; // real pixels per drawn pixel
-    const shine = ({ x, y, color, size, power, glow }: Light) => {
+    const shine = (screen: Ctx, { x, y, color, size, power, glow }: Light) => {
       const px = (x + 0.5) * sharp;
       const py = (y + 0.5) * sharp;
       const unit = sharp / scale; // real pixels per css pixel
@@ -63,15 +64,20 @@ export default function Background() {
     const paint = (dt: number) => {
       if (!draw) return;
       const lights: Light[] = [];
+      const top: Frame["top"] = [];
       ctx.drawImage(still.canvas, 0, 0);
-      draw({ ctx, still, t: time, dt, dark: isDark(), cursor, taps, lights });
+      draw({ ctx, still, t: time, dt, dark: isDark(), cursor, taps, lights, top });
       screen.imageSmoothingEnabled = false;
       screen.drawImage(ctx.canvas, 0, 0, canvas.width, canvas.height);
-      lights.forEach(shine);
+      screen.drawImage(dust.canvas, 0, 0);
+      lights.forEach((l) => shine(screen, l));
+      top.forEach((show) => show(screen, sharp));
       taps = [];
     };
     const redraw = () => {
       drawBackdrop(still, layout, isDark());
+      dust.clearRect(0, 0, canvas.width, canvas.height);
+      stillStars(layout, isDark()).forEach((l) => shine(dust, l));
       paint(0);
     };
 
@@ -98,8 +104,8 @@ export default function Background() {
       ctx.canvas.width = still.canvas.width = w;
       ctx.canvas.height = still.canvas.height = h;
       sharp = Math.round(scale * Math.min(2, window.devicePixelRatio || 1));
-      canvas.width = w * sharp;
-      canvas.height = h * sharp;
+      canvas.width = dust.canvas.width = w * sharp;
+      canvas.height = dust.canvas.height = h * sharp;
       canvas.style.width = `${w * scale}px`;
       canvas.style.height = `${h * scale}px`;
       // With no margins to compose for, lay the scene out as if there were some.
